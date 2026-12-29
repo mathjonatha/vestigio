@@ -1,0 +1,29 @@
+[package]
+name = "relatorio"
+description = "Laudo exportado: recebe laudos, devolve os bytes do PDF, da planilha e do manifesto."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+comparacao.workspace = true
+comemo.workspace = true
+jiff.workspace = true
+nucleo.workspace = true
+rust_xlsxwriter.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+typst.workspace = true
+typst-layout.workspace = true
+typst-pdf.workspace = true
+
+[dev-dependencies]
+calamine.workspace = true
+design-system.workspace = true
+tempfile.workspace = true

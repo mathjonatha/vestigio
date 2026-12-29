@@ -1,0 +1,14 @@
+[package]
+name = "cui-sys"
+description = "Bindings diretos do CUI (C). Só o crate design-system pode usar."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+links = "cui"
+
+[build-dependencies]
+cc = { version = "1", features = ["parallel"] }
+
+[lints]
+workspace = true

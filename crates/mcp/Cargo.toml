@@ -1,0 +1,29 @@
+[package]
+name = "mcp"
+description = "Servidor MCP por stdio, permissões, registro e conexão com os programas de IA."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+casos.workspace = true
+comparacao.workspace = true
+isolamento.workspace = true
+jiff.workspace = true
+nucleo.workspace = true
+relatorio.workspace = true
+# Sem `transport-io`: ela liga o recurso de rede do tokio. A entrada e a saída padrão bastam.
+rmcp = { workspace = true, features = ["server"] }
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+sha2.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["io-std", "io-util", "macros", "rt", "sync", "time"] }
+toml_edit.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

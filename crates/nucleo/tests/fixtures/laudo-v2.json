@@ -1,0 +1,22 @@
+{
+  "versao_formato": 2,
+  "nome": "exemplo.png",
+  "caminho": "C:\\casos\\exemplo.png",
+  "inalterado": true,
+  "alertas": [],
+  "secoes": [
+    {
+      "tipo": "sistema",
+      "dados": [
+        { "campo": "Tamanho", "valor": { "bytes": 16 }, "fonte": "Sistema de arquivos", "certeza": "fato" },
+        { "campo": "Criado em", "valor": { "data": "2026-12-28T22:57:14-03:00" }, "fonte": "Sistema de arquivos, sobre esta cópia", "certeza": "indicio" }
+      ]
+    },
+    {
+      "tipo": "metadados",
+      "grupo": "PDF",
+      "dados": [ { "campo": "Páginas", "valor": { "numero": 1 }, "fonte": "Estrutura do PDF", "certeza": "fato" } ]
+    }
+  ],
+  "falhas": []
+}

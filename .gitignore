@@ -1,0 +1,15 @@
+# Compilação
+/target
+__pycache__/
+
+# Só os README da raiz são públicos
+*.md
+!/README.md
+!/README.pt.md
+!/README.es.md
+
+# Desta máquina
+/.cargo/
+/.claude/
+/entrega/
+*.key

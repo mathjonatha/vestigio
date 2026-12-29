@@ -1,0 +1,23 @@
+[package]
+name = "cli"
+description = "Comando analisar: laudo em JSON ou exportado, no terminal."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "vestigio-cli"
+path = "src/main.rs"
+
+[dependencies]
+isolamento.workspace = true
+jiff.workspace = true
+nucleo.workspace = true
+relatorio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

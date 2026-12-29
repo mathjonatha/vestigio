@@ -1,0 +1,100 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+default-members = ["crates/app", "crates/cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+
+[workspace.dependencies]
+cfb = "0.17"
+mail-parser = "0.11"
+nucleo = { path = "crates/nucleo" }
+design-system = { path = "crates/design-system" }
+cui-sys = { path = "crates/cui-sys" }
+atualizacao = { path = "crates/atualizacao" }
+blake3 = "1"
+casos = { path = "crates/casos" }
+comparacao = { path = "crates/comparacao" }
+c2pa = { version = "0.90", default-features = false, features = ["rust_native_crypto"] }
+calamine = "0.41"
+comemo = "0.5"
+cms = { version = "0.2", default-features = false, features = ["std"] }
+der = { version = "0.7", features = ["std", "oid"] }
+jpeg-decoder = { version = "0.3", default-features = false, features = ["platform_independent"] }
+embed-resource = "3"
+infer = { version = "0.19", default-features = false, features = ["std"] }
+isolamento = { path = "crates/isolamento" }
+jiff = "0.2"
+kamadak-exif = "0.6"
+lopdf = { version = "0.48", default-features = false }
+mcp = { path = "crates/mcp" }
+p256 = { version = "0.14", features = ["ecdsa"] }
+p384 = { version = "0.14", features = ["ecdsa"] }
+png = "0.18"
+quick-xml = { version = "0.43", default-features = false }
+relatorio = { path = "crates/relatorio" }
+rmcp = { version = "3.17", default-features = false }
+rsa = "0.9"
+rusqlite = { version = "0.44", default-features = false, features = ["bundled", "limits"] }
+rust_xlsxwriter = "0.107"
+rxing = { version = "0.9", default-features = false, features = ["decoders", "qrcode", "datamatrix", "pdf417", "aztec", "oned", "multi_barcode_readers", "encoding_rs"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = { version = "0.10", features = ["oid"] }
+sha2 = { version = "0.10", features = ["oid"] }
+tempfile = "3"
+thiserror = "2"
+tokio = "1"
+toml_edit = "0.25"
+typst = "=0.15.1"
+typst-layout = "=0.15.1"
+typst-pdf = "=0.15.1"
+windows = "0.62"
+vestigios = { path = "crates/vestigios" }
+x509-cert = { version = "0.2", default-features = false, features = ["std"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+# Só arquivo e linha nos rastros: o link incremental fica mais rápido (ver docs/arquitetura.md).
+# Para usar um depurador com variáveis: CARGO_PROFILE_DEV_DEBUG=full.
+[profile.dev]
+debug = "line-tables-only"
+
+# O C do CUI é sempre compilado otimizado: em debug a interface fica lenta sem ganho nenhum.
+[profile.dev.package.cui-sys]
+opt-level = 2
+
+# Sem informação de depuração nas dependências: o executável e a ligação ficam bem menores.
+[profile.dev.package."*"]
+opt-level = 1
+debug = false
+
+# Sem LTO entre crates e com compilação incremental: mudar uma linha recompila só o que
+# mudou. Com "thin", cada ligação reotimizava o typst inteiro (quase 6 min por mudança).
+[profile.release]
+lto = false
+incremental = true
+codegen-units = 16
+strip = "symbols"
+
+# O typst é o grosso da compilação e não precisa da otimização máxima.
+[profile.release.package.typst-library]
+opt-level = "s"
+
+[profile.release.package.typst-layout]
+opt-level = "s"
+
+[profile.release.package.typst-pdf]
+opt-level = "s"
+
+[profile.release.package.relatorio]
+opt-level = "s"

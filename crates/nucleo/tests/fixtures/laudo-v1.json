@@ -1,0 +1,29 @@
+{
+  "nome": "exemplo.png",
+  "caminho": "C:\\casos\\exemplo.png",
+  "inalterado": true,
+  "alertas": [],
+  "secoes": [
+    {
+      "tipo": "identificacao",
+      "dados": [
+        { "campo": "Tipo real", "valor": "PNG (image/png)", "fonte": "Assinatura no início do conteúdo", "certeza": "fato" },
+        { "campo": "Extensão", "valor": ".png", "fonte": "Nome do arquivo", "certeza": "fato" }
+      ]
+    },
+    {
+      "tipo": "integridade",
+      "dados": [
+        { "campo": "SHA-256", "valor": "02a3e298f1533f62558c58e4c70edcab9af5a50d62d925fd5390942020fb0fb8", "fonte": "Calculado sobre todo o conteúdo", "certeza": "fato" }
+      ]
+    },
+    {
+      "tipo": "sistema",
+      "dados": [
+        { "campo": "Tamanho", "valor": "16 bytes", "fonte": "Sistema de arquivos", "certeza": "fato" },
+        { "campo": "Criado em", "valor": "28/12/2026 22:57:14 (UTC-03:00)", "fonte": "Sistema de arquivos, sobre esta cópia", "certeza": "indicio" }
+      ]
+    }
+  ],
+  "falhas": []
+}

@@ -1,0 +1,21 @@
+[package]
+name = "comparacao"
+description = "Compara fichas de arquivos e busca trechos num acervo, sem abrir formato nenhum."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nucleo.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+lopdf.workspace = true
+png.workspace = true
+zip.workspace = true

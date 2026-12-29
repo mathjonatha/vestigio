@@ -1,0 +1,19 @@
+[package]
+name = "casos"
+description = "Casos salvos num banco SQLite local: nome, arquivos, laudos e anotações."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+jiff.workspace = true
+nucleo.workspace = true
+rusqlite.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

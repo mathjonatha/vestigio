@@ -1,0 +1,20 @@
+# cargo deny check bans licenses sources
+[graph]
+targets = ["x86_64-pc-windows-msvc"]
+
+[licenses]
+allow = ["MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "ISC", "MIT-0", "Unicode-3.0", "Unlicense", "Zlib"]
+private = { ignore = true }
+
+[bans]
+multiple-versions = "allow"
+# Os arquivos nunca saem do computador: nenhum cliente de rede entra. A única conexão, a da
+# atualização, usa o WinHTTP do Windows (crate `atualizacao`). E só o design system fala com o CUI.
+deny = [
+    { crate = "cui-sys", wrappers = ["design-system"] },
+    "reqwest", "hyper", "ureq", "curl", "isahc", "attohttpc", "tungstenite", "quinn",
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

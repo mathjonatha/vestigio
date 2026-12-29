@@ -1,0 +1,177 @@
+# id da página no CUI | nome | para que serve
+text|Texto|Títulos, rótulos, corpo, legenda e texto monoespaçado
+card-and-metric|Cartão e métrica|Superfície com borda; número de destaque com variação
+badge-avatar-and-keycap|Selo, avatar e tecla|Estado curto, pessoa e atalho de teclado
+icons|Ícones|Glifos Lucide na cor e no tamanho do texto
+image|Imagem|Foto ou miniatura com cantos arredondados
+button|Botão|Ação com verbo e objeto
+icon-button|Botão de ícone|Ação conhecida em pouco espaço, sempre com dica
+split-button|Botão dividido|Ação principal com variações num menu
+toggle-group|Grupo de alternância|Ligar várias opções lado a lado
+confirm-button|Botão com confirmação|Pedir um segundo clique no mesmo lugar
+status-button|Botão com estado|Mostrar andamento, sucesso ou falha no próprio botão
+button-group-copy-and-hold-to-confirm|Grupo, copiar e segurar|Botões unidos, copiar um valor, segurar para confirmar
+reactions|Reações|Resposta rápida com emoji
+speed-dial|Ações rápidas|Botão flutuante que abre outras ações
+theme-switcher-and-toggle|Troca de tema|Claro, escuro ou o do sistema
+user-menu|Menu do usuário|Conta e saída
+swipe-actions|Ações ao deslizar|Ações escondidas na lateral de uma linha
+text-field|Campo de texto|Uma linha de texto, senha ou busca
+text-area|Área de texto|Texto de várias linhas
+number-field|Campo numérico|Número com passos e limites
+tag-input|Campo de etiquetas|Lista de termos digitados
+one-time-code|Código único|Código de verificação por dígitos
+password-strength|Força da senha|Avaliação enquanto digita
+inline-edit|Edição no lugar|Texto que vira campo ao clicar
+scrub-field|Campo de arrastar|Número ajustado arrastando
+money-field|Campo de valor|Quantia com moeda
+prefix-and-suffix|Prefixo e sufixo|Unidade ou texto fixo dentro do campo
+shortcut-recorder|Gravador de atalho|Capturar uma combinação de teclas
+dropzone|Área de arquivos|Receber arquivos arrastados do Explorer
+avatar-upload|Envio de avatar|Trocar a foto de perfil
+signature-pad|Assinatura|Assinar com o mouse ou a caneta
+segmented-control|Controle segmentado|Uma escolha entre 2 a 5 opções visíveis
+checkbox-switch-and-radio|Caixa, alternador e rádio|Marcar, ligar na hora ou escolher uma opção
+slider|Controle deslizante|Valor aproximado numa faixa
+chips-and-rating|Chips e nota|Filtros ligáveis; avaliação por estrelas
+radio-cards|Cartões de opção|Escolha única que precisa de explicação
+ratio-slider|Divisor de proporção|Repartir um total em duas partes
+gradient-slider|Deslizante com gradiente|Escolher numa escala de cor
+step-slider|Deslizante em passos|Valor em posições fixas
+palette-strip|Faixa de paleta|Escolher uma cor de uma paleta
+aspect-ratio-picker|Proporção|Escolher o formato de um quadro
+option-field-with-action|Opção com ação|Opção com um botão ao lado
+seed-field|Campo de semente|Número aleatório que pode ser repetido
+select-and-combobox|Seleção|Uma opção de uma lista longa, com busca
+multi-select|Seleção múltipla|Várias opções de uma lista
+date-picker-and-calendar|Data|Escolher um dia
+date-range-picker|Período|Início e fim, com atalhos
+time-picker|Hora|Escolher um horário
+wheel-picker-and-time-dial|Roda e mostrador|Escolher girando
+ruler-and-histogram-sliders|Régua e histograma|Faixa escolhida sobre a distribuição dos dados
+knob-fader-and-level-meter|Botão giratório e nível|Controles de áudio
+color-picker|Cor|Escolher uma cor
+emoji-picker|Emoji|Escolher um emoji
+tabs|Abas|Vistas do mesmo conteúdo
+sidebar-navigation|Navegação lateral|Seções do app ou itens abertos
+breadcrumb-pagination-and-stepper|Trilha, páginas e etapas|Onde estou, qual página, qual passo
+table-of-contents|Sumário|Ir para partes de um texto longo
+title-bar|Barra de título|Barra da janela desenhada pelo app
+menu-bar|Barra de menus|Arquivo, Editar, Exibir
+toolbar|Barra de ferramentas|Ações frequentes no topo
+document-tabs|Abas de documento|Vários documentos abertos
+status-bar|Barra de estado|Estado e contagens no pé da janela
+docking|Painéis encaixáveis|Área de trabalho que o usuário organiza
+dropdown-and-context-menu|Menu e menu de contexto|Ações secundárias de um item
+popover|Painel flutuante|Conteúdo curto preso a um botão
+tooltip|Dica|Nome ou explicação ao passar o mouse
+dialog|Diálogo|Decisão que interrompe o fluxo
+sheet|Painel deslizante|Detalhe ou menu vindo da borda
+command-palette|Paleta de comandos|Achar qualquer ação pelo teclado
+hover-card|Cartão ao passar|Prévia de um item
+confirm-popover|Confirmação no lugar|Confirmar ao lado do botão
+expandable-text-and-card|Expandir|Mostrar mais de um texto ou cartão
+guided-tour|Visita guiada|Apresentar a tela passo a passo
+veil|Véu|Cobrir conteúdo sensível até ser revelado
+alert|Alerta|Mensagem fixa sobre o conteúdo da página
+toast|Aviso|Evento em segundo plano, que some sozinho
+undo-toast|Aviso com desfazer|Reverter a última ação
+progress-meter-spinner-and-skeleton|Progresso e espera|Quanto falta ou que algo está em andamento
+skeleton-group|Esqueleto|Reservar o lugar do conteúdo que carrega
+status-spinner|Espera com estado|Giro que termina em certo ou erro
+dither-spinners|Giros pontilhados|Espera em estilo de pontos
+pattern-meter|Medidor com textura|Partes de um total, legíveis sem cor
+status-tag|Etiqueta de estado|Estado com marcador próprio
+banner-and-countdown|Faixa e contagem|Notícia sobre a tela toda; tempo restante
+onboarding-checklist|Lista de primeiros passos|O que falta configurar
+empty-state|Estado vazio|Onde ainda não há nada
+table|Tabela|Linhas e colunas com componentes nas células
+data-grid-and-filter-bar|Grade de dados e filtros|Milhares de linhas, com ordenação e filtros
+list-and-tree|Lista e árvore|Itens simples ou em hierarquia
+tree-table-and-path-bar|Árvore em tabela|Hierarquia com colunas; caminho atual
+reorderable-list|Lista ordenável|Mudar a ordem arrastando
+accordion|Acordeão|Seções que abrem e fecham
+timeline-and-progress-ring|Linha do tempo e anel|Eventos em ordem; progresso circular
+file-browser-and-picker|Navegador de arquivos|Pastas e arquivos dentro do app
+property-inspector|Inspetor de propriedades|Campos editáveis por grupo
+code-block|Bloco de código|Trecho com cores e botão de copiar
+code-editor|Editor de código|Editar texto técnico
+json-viewer|Visor JSON|Árvore de um JSON
+markdown-view|Visor Markdown|Texto formatado
+diff-viewer|Comparador de texto|Diferenças entre duas versões
+hex-viewer|Visor hexadecimal|Bytes de um arquivo, com trechos destacados
+log-console|Console de registros|Muitas linhas com nível e busca
+terminal|Terminal|Saída de comandos
+flame-graph|Gráfico de chamas|Onde o tempo foi gasto
+curve-editor|Editor de curvas|Curvas de animação ou ajuste
+gradient-editor|Editor de gradiente|Montar um gradiente
+timeline-editor|Editor de linha do tempo|Faixas e trechos de mídia
+charts|Gráficos básicos|Linha, barra, rosca e minigráfico
+bar-list-and-activity-rings|Lista de barras e anéis|Ordenação por valor; metas
+calendar-heatmap|Calendário de calor|Atividade por dia
+heatmap|Mapa de calor|Intensidade em duas dimensões
+treemap-and-radar|Mapa de árvore e radar|Partes de um todo; perfil em vários eixos
+funnel-split-bar-and-waffle|Funil e proporção|Perda por etapa; partes de um total
+sankey|Fluxo Sankey|Para onde vai cada parte
+scatter-and-bubble|Dispersão e bolhas|Relação entre variáveis
+radial-gauge|Medidor circular|Um valor numa faixa
+candlestick-chart|Velas|Preço no tempo
+kanban-board|Quadro kanban|Cartões por etapa
+week-calendar|Calendário semanal|Eventos por hora
+month-calendar|Calendário mensal|Eventos por dia
+gantt-chart|Gantt|Tarefas e dependências no tempo
+node-editor|Editor de nós|Ligar blocos num fluxo
+board|Mural|Itens livres e ligações
+chat|Conversa|Mensagens em balões
+comments|Comentários|Discussão com respostas
+presence-counter-and-ticker|Presença e contador|Quem está aqui; número que muda
+carousel|Carrossel|Passar itens na horizontal
+image-compare-and-card-stack|Comparar imagens|Duas imagens com divisor; pilha de cartões
+image-viewer-and-cropper|Visor de imagem e corte|Ampliar, mover e recortar
+now-playing-waveform-and-tab-bar|Player e forma de onda|Reproduzir áudio
+text-effects|Efeitos de texto|Texto animado
+rolling-numbers|Números rolantes|Número que muda com movimento
+gradient-text-and-spotlight-cards|Texto em gradiente e foco|Destaque de marca
+loaders|Animações de espera|Esperas decorativas
+dock|Dock|Ícones que crescem sob o mouse
+control-tiles|Blocos de controle|Atalhos de ligar e desligar
+reasoning-and-tool-calls|Raciocínio e ferramentas|Passos de uma IA
+agent-plan-and-status|Plano do agente|Tarefas de uma IA
+sources-and-citations|Fontes e citações|De onde veio cada afirmação
+composer-and-model-picker|Caixa de mensagem|Escrever para uma IA
+suggestions-response-actions-and-the-context-meter|Sugestões e contexto|Ações sobre uma resposta
+voice-waveform|Onda de voz|Nível do microfone
+voice-recorder|Gravador de voz|Gravar áudio
+voice-note|Nota de voz|Ouvir um áudio curto
+voice-session|Sessão de voz|Conversa por voz
+key-value-editor|Editor chave e valor|Pares editáveis
+problems-panel|Painel de problemas|Erros e avisos com local
+pipeline|Pipeline|Etapas e resultado de cada uma
+query-builder|Construtor de consulta|Filtros combinados com E e OU
+schedule-picker|Agendamento|Repetição de uma tarefa
+keymap|Mapa de atalhos|Ver e trocar atalhos
+commit-graph|Histórico de versões|Ramos e commits
+dependency-graph|Grafo de dependências|Ligações entre itens
+network-waterfall|Cascata de rede|Requisições no tempo
+trace-viewer|Visor de rastros|Execução detalhada no tempo
+regex-tester|Teste de expressão regular|Ver o que uma expressão encontra
+test-explorer|Explorador de testes|Testes e resultados
+stack-trace|Pilha de chamadas|Origem de um erro
+http-request-bar|Barra de requisição|Montar uma requisição HTTP
+uptime-bars|Disponibilidade|Estado por dia
+time-histogram|Histograma de tempo|Eventos por intervalo, com seleção
+coverage|Cobertura|Linhas testadas
+blame|Autoria por linha|Quem mudou cada linha
+feature-flags|Chaves de recurso|Ligar recursos por ambiente
+api-explorer|Explorador de API|Documentar e testar uma API
+dot-matrix-chart|Gráfico de pontos|Série em matriz de pontos
+chart-annotations|Anotações de gráfico|Marcar pontos e faixas
+event-track|Faixa de eventos|Eventos num eixo de tempo
+readout|Leitura|Valor grande com unidade
+dot-matrix-display|Painel de pontos|Texto em matriz de pontos
+grouped-toolbar|Barra agrupada|Ferramentas em grupos
+format-bar|Barra de formatação|Negrito, listas e alinhamento
+live-cursors|Cursores ao vivo|Outras pessoas na mesma tela
+canvas-controls|Controles de tela|Zoom e enquadramento
+result-card|Cartão de resultado|Item gerado com ações
+selection-bar|Barra de seleção|Ações sobre os itens marcados

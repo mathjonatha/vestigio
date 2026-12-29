@@ -1,0 +1,49 @@
+[package]
+name = "nucleo"
+description = "Análise de arquivos: gera o laudo. Não conhece interface nem terminal."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+blake3.workspace = true
+c2pa.workspace = true
+cfb.workspace = true
+cms.workspace = true
+der.workspace = true
+infer.workspace = true
+jiff.workspace = true
+jpeg-decoder.workspace = true
+kamadak-exif.workspace = true
+lopdf.workspace = true
+mail-parser.workspace = true
+p256.workspace = true
+p384.workspace = true
+png.workspace = true
+quick-xml.workspace = true
+rsa.workspace = true
+rusqlite.workspace = true
+rxing.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+windows = { workspace = true, features = [
+    "Foundation_Collections",
+    "Globalization",
+    "Graphics_Imaging",
+    "Media_Ocr",
+    "Storage_Streams",
+] }
+x509-cert.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+# Só para os testes gerarem os códigos que vão ler.
+rxing = { workspace = true, features = ["encoders"] }

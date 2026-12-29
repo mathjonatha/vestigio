@@ -1,0 +1,20 @@
+[package]
+name = "atualizacao"
+description = "Procura, confere e instala a versão nova do app. O único código que usa a internet."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+p256.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+windows = { workspace = true, features = ["Win32_Networking_WinHttp", "Win32_Security_Cryptography"] }
+
+[dev-dependencies]
+tempfile.workspace = true
