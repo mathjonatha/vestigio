@@ -80,6 +80,17 @@ pub fn definir_exiftool(caminho: Option<PathBuf>) {
     *EXIFTOOL.write().unwrap_or_else(PoisonError::into_inner) = caminho;
 }
 
+/// Põe em disco o ExifTool que vem no app, sem esperar: a primeira análise já o encontra.
+pub fn preparar_exiftool() {
+    std::thread::spawn(exiftool::preparado);
+}
+
+/// O que o usuário apontou, se ainda estiver lá, ou o que vem no app.
+fn exiftool_em_uso() -> Option<PathBuf> {
+    let escolhido = EXIFTOOL.read().unwrap_or_else(PoisonError::into_inner).clone().filter(|c| c.is_file());
+    escolhido.or_else(|| exiftool::preparado().map(Path::to_owned))
+}
+
 /// No filho: o laudo em JSON na saída padrão, ou o motivo na de erros.
 fn escrever(laudo: Result<Laudo, nucleo::Erro>) -> ExitCode {
     escrever_json(laudo.and_then(|l| l.para_json()))
@@ -115,7 +126,7 @@ pub fn analisar(arquivo: &Path, cancelamento: &Cancelamento) -> Result<String, E
 pub fn analisar_com(arquivo: &Path, limites: &Limites, cancelamento: &Cancelamento) -> Result<String, Erro> {
     let mut comando = Command::new(std::env::current_exe().map_err(Erro::Inicio)?);
     comando.arg(MODO).arg(arquivo);
-    if let Some(exiftool) = EXIFTOOL.read().unwrap_or_else(PoisonError::into_inner).as_ref() {
+    if let Some(exiftool) = exiftool_em_uso() {
         comando.env(nucleo::VARIAVEL_EXIFTOOL, exiftool);
     }
     let erro = match executar(comando, limites, cancelamento) {

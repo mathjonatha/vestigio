@@ -1,5 +1,20 @@
 Vestígio usa o trabalho de outras pessoas. Obrigado a elas.
 
+DADOS
+
+Cidades do mapa: GeoNames, https://www.geonames.org, licença CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Partimos do resumo que acompanha o
+ExifTool e o alteramos: sem bairros, com alguns nomes em português e em outro formato.
+
+PROGRAMA QUE VEM JUNTO
+
+ExifTool 13.71, de Phil Harvey, https://exiftool.org, GPL-3.0 ou Artistic (a do Perl), com
+o Strawberry Perl (https://strawberryperl.com) e o lançador de Oliver Betz
+(https://oliverbetz.de, CC0). É código aberto em Perl, sem alterações; ficaram de fora
+traduções, exemplos e testes. As licenças completas, inclusive as do Perl e das bibliotecas
+dele, são postas junto do programa, em
+%LOCALAPPDATA%\Vestigio\exiftool\<versão>\exiftool_files.
+
 BIBLIOTECAS
 
 abnf 0.13.0  MIT OR Apache-2.0

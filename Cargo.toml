@@ -4,7 +4,7 @@ members = ["crates/*"]
 default-members = ["crates/app", "crates/cli"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.92"
 publish = false
@@ -26,11 +26,14 @@ cms = { version = "0.2", default-features = false, features = ["std"] }
 der = { version = "0.7", features = ["std", "oid"] }
 jpeg-decoder = { version = "0.3", default-features = false, features = ["platform_independent"] }
 embed-resource = "3"
+exiftool = { path = "crates/exiftool" }
 infer = { version = "0.19", default-features = false, features = ["std"] }
+instalacao = { path = "crates/instalacao" }
 isolamento = { path = "crates/isolamento" }
 jiff = "0.2"
 kamadak-exif = "0.6"
 lopdf = { version = "0.48", default-features = false }
+lugares = { path = "crates/lugares" }
 mcp = { path = "crates/mcp" }
 p256 = { version = "0.14", features = ["ecdsa"] }
 p384 = { version = "0.14", features = ["ecdsa"] }

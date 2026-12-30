@@ -19,8 +19,11 @@ Copy-Item (Join-Path $alvo 'release/vestigio.exe') $pasta -Force
 & (Join-Path $alvo 'release/assinar.exe') versao $chave (Join-Path $pasta 'vestigio.exe') $pasta @Novidades
 if ($LASTEXITCODE) { throw 'A assinatura falhou.' }
 
+# O instalador é o próprio app com outro nome (ver crates/instalacao).
+Copy-Item (Join-Path $pasta 'vestigio.exe') (Join-Path $pasta 'Vestigio-instalador.exe') -Force
+
 $notas = ($Novidades | ForEach-Object { "- $_" }) -join "`n"
 # O manifesto vai por último: antes dele, ninguém procura esta versão.
-gh release create "v$versao" --title "Vestígio $versao" --notes $notas --draft (Join-Path $pasta 'vestigio.exe') (Join-Path $pasta 'versao.json') (Join-Path $pasta 'versao.json.sig')
+gh release create "v$versao" --title "Vestígio $versao" --notes $notas --draft (Join-Path $pasta 'Vestigio-instalador.exe') (Join-Path $pasta 'vestigio.exe') (Join-Path $pasta 'versao.json') (Join-Path $pasta 'versao.json.sig')
 if ($LASTEXITCODE) { throw 'O envio falhou.' }
 gh release edit "v$versao" --draft=false --latest

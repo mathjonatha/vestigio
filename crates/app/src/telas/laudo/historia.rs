@@ -10,10 +10,11 @@ use crate::vista_laudo::VistaLaudo;
 /// Datas mostradas antes de pedir o resto: um documento pode ter centenas.
 const DATAS_FECHADAS: usize = 12;
 
+pub fn ha_cadeia(laudo: &Laudo) -> bool {
+    !laudo.cadeia.is_empty() || !laudo.lacunas.is_empty()
+}
+
 pub fn cadeia(ui: &mut Ui, laudo: &Laudo, vista: &mut VistaLaudo) {
-    if laudo.cadeia.is_empty() && laudo.lacunas.is_empty() {
-        return;
-    }
     Secao::nova("Cadeia de origem", Icone::ORIGEM).mostrar(ui, |ui| {
         let total = laudo.cadeia.len();
         for (i, passo) in laudo.cadeia.iter().enumerate() {
@@ -82,9 +83,6 @@ fn sobre(ui: &Ui, passo: &Passo) -> String {
 
 /// As datas do documento e, à parte, as desta cópia no disco.
 pub fn datas(ui: &mut Ui, laudo: &Laudo, prefixo: &str, vista: &mut VistaLaudo) {
-    if laudo.linha_do_tempo.is_empty() {
-        return;
-    }
     Secao::nova("Linha do tempo", Icone::DATA).mostrar(ui, |ui| {
         for do_sistema in [false, true] {
             let marcos: Vec<&Marco> = laudo.linha_do_tempo.iter().filter(|m| m.do_sistema == do_sistema).collect();
@@ -102,7 +100,7 @@ pub fn datas(ui: &mut Ui, laudo: &Laudo, prefixo: &str, vista: &mut VistaLaudo) 
                 let rotulo = if aberta { "Mostrar menos".to_owned() } else { format!("Mostrar as {} datas", marcos.len()) };
                 let clicado = ui.escopo(&chave, |ui| {
                     let mut clicado = false;
-                    Caixa::linha().mostrar(ui, |ui| clicado = Botao::discreto(&rotulo).tamanho(Tamanho::Pequeno).mostrar(ui));
+                    Caixa::linha().mostrar(ui, |ui| clicado = Botao::ligacao(&rotulo).tamanho(Tamanho::Pequeno).mostrar(ui));
                     clicado
                 });
                 if clicado {

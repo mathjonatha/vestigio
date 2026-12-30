@@ -20,6 +20,7 @@ pub struct Botao<'a> {
     desabilitado: bool,
     carregando: bool,
     largura_total: bool,
+    selecionado: bool,
 }
 
 impl<'a> Botao<'a> {
@@ -33,6 +34,7 @@ impl<'a> Botao<'a> {
             desabilitado: false,
             carregando: false,
             largura_total: false,
+            selecionado: false,
         }
     }
 
@@ -45,9 +47,15 @@ impl<'a> Botao<'a> {
         Self::com(Conteudo::Texto(rotulo), sys::CUI_BUTTON_PRIMARY)
     }
 
-    /// Ação discreta, sem borda.
+    /// Sem fundo, parece texto: só em barra, em rodapé de diálogo ou ao lado de um botão com
+    /// fundo. Sozinho no conteúdo, use [`Botao::novo`].
     pub fn discreto(rotulo: &'a str) -> Self {
         Self::com(Conteudo::Texto(rotulo), sys::CUI_BUTTON_GHOST)
+    }
+
+    /// Sublinhado, para "mostrar mais" e "mostrar menos" junto do texto que se abre.
+    pub fn ligacao(rotulo: &'a str) -> Self {
+        Self::com(Conteudo::Texto(rotulo), sys::CUI_BUTTON_LINK)
     }
 
     /// Ação que apaga algo. Pede confirmação em um [`super::Dialogo`].
@@ -90,6 +98,12 @@ impl<'a> Botao<'a> {
         self
     }
 
+    /// Marca o botão da tela que está aberta.
+    pub fn selecionado(mut self, sim: bool) -> Self {
+        self.selecionado = sim;
+        self
+    }
+
     /// `true` no quadro em que foi acionado.
     pub fn mostrar(self, ui: &mut Ui) -> bool {
         let opcoes = sys::cui_button_opts {
@@ -100,6 +114,7 @@ impl<'a> Botao<'a> {
             disabled: self.desabilitado,
             loading: self.carregando,
             full_width: self.largura_total,
+            selected: self.selecionado,
             ..Default::default()
         };
         // SAFETY: ctx, textos e opções válidos.

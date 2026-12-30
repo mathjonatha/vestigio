@@ -15,7 +15,11 @@ mod recursos;
 pub use alocador::Alocador;
 pub use erro::Erro;
 pub use execucao::executar;
-pub use filho::{analisar, analisar_com, atender, definir_exiftool, extrair_ficha, extrair_ficha_com, figura, figuras, procurar_vestigios};
+pub use exiftool::VERSAO as VERSAO_DO_EXIFTOOL;
+pub use filho::{
+    analisar, analisar_com, atender, definir_exiftool, extrair_ficha, extrair_ficha_com, figura, figuras, preparar_exiftool,
+    procurar_vestigios,
+};
 pub use limites::{Cancelamento, Limites};
 pub use nucleo::Figura;
 pub use recursos::{MAXIMO_SIMULTANEAS, simultaneas_agora};

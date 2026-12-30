@@ -15,7 +15,7 @@ mod troca;
 
 pub use manifesto::{Manifesto, assinar, chave_publica, maior};
 pub use processo::{Novidade, atender, procurar};
-pub use troca::limpar;
+pub use troca::{limpar, trocar};
 
 /// A versão deste programa.
 pub const VERSAO: &str = env!("CARGO_PKG_VERSION");

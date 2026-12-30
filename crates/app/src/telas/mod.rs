@@ -1,6 +1,8 @@
 //! Uma tela ou região por arquivo. Aqui só há montagem: nada de disco, thread ou cálculo.
 
+mod acoes;
 mod ajustes;
+mod arquivo;
 mod barra;
 mod casos;
 mod comparar;
@@ -14,19 +16,13 @@ mod situacao;
 use design_system::dialogos::{escolher_arquivos, escolher_pasta};
 use design_system::prelude::*;
 
-use crate::estado::{Estado, Situacao};
-
-/// O que o usuário pediu sobre o arquivo selecionado. Aplicado depois de desenhar.
-#[derive(Clone, Copy)]
-enum Acao {
-    Cancelar,
-    AnalisarDeNovo,
-    Remover,
-}
+#[cfg(test)]
+use crate::estado::Situacao;
+use crate::estado::{Estado, Tela};
 
 pub fn principal(ui: &mut Ui, estado: &mut Estado) {
     // Fora da tela inicial não há área de soltar: a janela inteira aceita arquivos.
-    if !estado.itens.is_empty() || barra::painel_aberto(estado) {
+    if !estado.itens.is_empty() || estado.tela() != Tela::Arquivos {
         let soltos = ui.arquivos_soltos();
         if estado.comparar.aberto && !soltos.is_empty() {
             estado.soltar_na_comparacao(soltos);
@@ -35,24 +31,22 @@ pub fn principal(ui: &mut Ui, estado: &mut Estado) {
         }
     }
     Caixa::coluna().preencher().mostrar(ui, |ui| {
-        if estado.itens.is_empty() && !estado.varrendo() && !barra::painel_aberto(estado) {
-            barra::sem_lateral(ui, estado);
-            inicio::mostrar(ui, estado);
-        } else {
-            janela(ui, estado);
-        }
+        ui.escopo("barra", |ui| barra::mostrar(ui, estado));
+        janela(ui, estado);
         barra_estado(ui, estado);
     });
+    ui.escopo("gaveta", |ui| lateral::gaveta(ui, estado));
     casos::confirmar(ui, estado);
+    laudo::confirmar_mapa(ui, &mut estado.vista);
     ajustes::confirmar_historico(ui, estado);
     ajustes::confirmar_reinicio(ui, estado);
     atalhos(ui, estado);
 }
 
-/// A lateral, se houver, e ao lado dela a barra com o conteúdo.
+/// A lateral, se houver, e ao lado dela o conteúdo.
 fn janela(ui: &mut Ui, estado: &mut Estado) {
     Caixa::linha().preencher().alinhar(Alinhar::Esticar).mostrar(ui, |ui| {
-        let com_lateral = estado.lateral_aberta && (!estado.itens.is_empty() || estado.varrendo());
+        let com_lateral = lateral::fixa(ui, estado);
         if com_lateral {
             // Um botão é conhecido pelo texto: sem os escopos, o "Adicionar pasta" daqui e o de
             // "Conectar IA" seriam o mesmo, e o clique num acionaria o outro.
@@ -60,58 +54,17 @@ fn janela(ui: &mut Ui, estado: &mut Estado) {
             separador(ui);
         }
         // O conteúdo nunca pede mais que o resto da janela, ou os botões dela sairiam da tela.
-        let ocupado = if com_lateral { lateral::largura(ui) + 1.0 } else { 0.0 };
-        Caixa::coluna().preencher().largura_maxima(ui.area().0 - ocupado).mostrar(ui, |ui| {
-            let da_barra = barra::sobre_conteudo(ui, estado);
-            if estado.ajustes.aberto {
-                ui.escopo("ajustes", |ui| ajustes::mostrar(ui, estado));
-            } else if estado.comparar.aberto {
-                ui.escopo("comparar", |ui| comparar::mostrar(ui, estado));
-            } else if estado.casos.aberto {
-                ui.escopo("casos", |ui| casos::mostrar(ui, estado));
-            } else if estado.exportacao.aberto {
-                ui.escopo("exportar", |ui| exportar::mostrar(ui, estado));
-            } else if estado.ia.aberto {
-                ui.escopo("conectar", |ui| conectar::mostrar(ui, &mut estado.ia));
-            } else if let Some(acao) = conteudo(ui, estado).or(da_barra) {
-                aplicar(estado, acao);
-            }
+        let ocupado = if com_lateral { lateral::LARGURA + 1.0 } else { 0.0 };
+        Caixa::coluna().preencher().largura_maxima(ui.area().0 - ocupado).mostrar(ui, |ui| match estado.tela() {
+            Tela::Ajustes => ui.escopo("ajustes", |ui| ajustes::mostrar(ui, estado)),
+            Tela::Comparar => ui.escopo("comparar", |ui| comparar::mostrar(ui, estado)),
+            Tela::Casos => ui.escopo("casos", |ui| casos::mostrar(ui, estado)),
+            Tela::Exportar => ui.escopo("exportar", |ui| exportar::mostrar(ui, estado)),
+            Tela::ConectarIa => ui.escopo("conectar", |ui| conectar::mostrar(ui, estado)),
+            Tela::Arquivos if estado.itens.is_empty() => inicio::mostrar(ui, estado),
+            Tela::Arquivos => arquivo::mostrar(ui, estado),
         });
     });
-}
-
-fn conteudo(ui: &mut Ui, estado: &mut Estado) -> Option<Acao> {
-    let mut aba = estado.aba;
-    let mut vista = std::mem::take(&mut estado.vista);
-    vista.aviso = estado.item_atual().and_then(|i| i.aviso.clone());
-    let acao = estado.item_atual().and_then(|item| match &item.situacao {
-        Situacao::Pronto(resultado) => {
-            // A rolagem de cada arquivo é própria.
-            vista.procurando = estado.procurando.contains(&item.id());
-            ui.escopo(&resultado.laudo.caminho, |ui| laudo::mostrar(ui, resultado, &mut aba, &mut vista));
-            None
-        }
-        _ => situacao::mostrar(ui, item),
-    });
-    estado.aba = aba;
-    estado.vista = vista;
-    if std::mem::take(&mut estado.vista.quer_comparar) {
-        estado.abrir_comparacao();
-    }
-    if let Some(busca) = estado.vista.quer_procurar.take() {
-        estado.pedir_historico(busca);
-    }
-    acao
-}
-
-/// Aplica o que foi pedido sobre o arquivo selecionado, depois de desenhar a tela.
-fn aplicar(estado: &mut Estado, acao: Acao) {
-    let Some(indice) = estado.selecionado else { return };
-    match acao {
-        Acao::Cancelar => estado.cancelar(indice),
-        Acao::AnalisarDeNovo => estado.analisar_de_novo(indice),
-        Acao::Remover => estado.pedir_remocao(indice),
-    }
 }
 
 fn barra_estado(ui: &mut Ui, estado: &Estado) {
@@ -152,6 +105,13 @@ fn nuvem_conectada(estado: &Estado) -> Option<String> {
 }
 
 fn atalhos(ui: &mut Ui, estado: &mut Estado) {
+    // Com a lista escondida, as setas ainda passam de um arquivo a outro.
+    if estado.tela() == Tela::Arquivos && !lateral::fixa(ui, estado) && !estado.gaveta && !estado.itens.is_empty() {
+        match ui.seta_vertical() {
+            0 => {}
+            passo => estado.mover_selecao(passo),
+        }
+    }
     match ui.atalho() {
         Some(Atalho::Abrir) => procurar_arquivo(ui, estado),
         Some(atalho) => aplicar_atalho(estado, atalho),
@@ -162,7 +122,16 @@ fn atalhos(ui: &mut Ui, estado: &mut Estado) {
 /// O que cada atalho faz; o de abrir arquivo precisa da janela e fica em [`atalhos`].
 fn aplicar_atalho(estado: &mut Estado, atalho: Atalho) {
     // Com uma pergunta aberta, o teclado é dela.
-    if estado.casos.confirmar.is_some() || estado.historico_a_confirmar.is_some() || estado.atualizacao.confirmar {
+    if estado.casos.confirmar.is_some()
+        || estado.historico_a_confirmar.is_some()
+        || estado.atualizacao.confirmar
+        || estado.vista.mapa_na_internet.is_some()
+    {
+        return;
+    }
+    // Na gaveta, Esc fecha só ela.
+    if estado.gaveta && atalho == Atalho::Voltar {
+        estado.gaveta = false;
         return;
     }
     match atalho {
@@ -187,7 +156,7 @@ fn procurar_arquivo(ui: &mut Ui, estado: &mut Estado) {
 mod testes {
     use std::path::{Path, PathBuf};
 
-    use design_system::captura::{Tecla, gravar_png, medir_quadros, soltar_arquivos, teclar};
+    use design_system::captura::{Tecla, clicar_e_gravar, gravar_png, medir_quadros, soltar_arquivos, teclar};
     use mcp::clientes::Cliente;
     use mcp::{Entrada, Linha, Quadro, Situacao as Situacao_};
 
@@ -234,8 +203,7 @@ mod testes {
     /// `vestigio-capturas`, para conferir o visual.
     #[test]
     fn desenha_as_telas() {
-        let pasta = std::env::temp_dir().join("vestigio-capturas");
-        std::fs::create_dir_all(&pasta).unwrap();
+        let pasta = pasta_de_capturas();
         let exemplo = pasta.join("contrato assinado.jpg");
         std::fs::write(&exemplo, b"%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\n").unwrap();
 
@@ -263,15 +231,56 @@ mod testes {
         cheio.lateral_aberta = false;
         capturar(&pasta, "sem-lateral", &mut cheio);
         cheio.lateral_aberta = true;
+        capturar_em(&pasta, "baixa", (1120, 480), &mut cheio);
+        cheio.gaveta = true;
+        capturar_em(&pasta, "gaveta", (480, 760), &mut cheio);
+        cheio.gaveta = false;
         capturar_estreitas(&pasta, &mut cheio);
         capturar_conectar(&pasta, &mut cheio);
         capturar_exportar(&pasta, &mut cheio);
-        capturar_laudo_cheio(&pasta);
-        capturar_casos(&pasta);
-        capturar_bytes(&pasta);
-        capturar_comparar(&pasta);
-        capturar_lista_grande(&pasta);
-        capturar_ajustes(&pasta);
+    }
+
+    // Um teste por grupo de telas: rodam ao mesmo tempo.
+
+    #[test]
+    fn desenha_laudo_cheio() {
+        capturar_laudo_cheio(&pasta_de_capturas());
+    }
+
+    #[test]
+    fn desenha_camera() {
+        capturar_camera(&pasta_de_capturas());
+    }
+
+    #[test]
+    fn desenha_casos() {
+        capturar_casos(&pasta_de_capturas());
+    }
+
+    #[test]
+    fn desenha_bytes() {
+        capturar_bytes(&pasta_de_capturas());
+    }
+
+    #[test]
+    fn desenha_comparar() {
+        capturar_comparar(&pasta_de_capturas());
+    }
+
+    #[test]
+    fn desenha_lista_grande() {
+        capturar_lista_grande(&pasta_de_capturas());
+    }
+
+    #[test]
+    fn desenha_ajustes() {
+        capturar_ajustes(&pasta_de_capturas());
+    }
+
+    fn pasta_de_capturas() -> PathBuf {
+        let pasta = std::env::temp_dir().join("vestigio-capturas");
+        std::fs::create_dir_all(&pasta).unwrap();
+        pasta
     }
 
     fn capturar_ajustes(pasta: &Path) {
@@ -289,6 +298,159 @@ mod testes {
         capturar_em(pasta, "ajustes-estreita", (480, 1200), &mut estado);
     }
 
+    /// Uma foto com ajustes e GPS, nas três aproximações do mapa, e a pergunta antes do site.
+    fn capturar_camera(pasta: &Path) {
+        let exemplo = pasta.join("foto da fachada.jpg");
+        std::fs::write(&exemplo, b"\xFF\xD8\xFF\xD9").unwrap();
+        let mut laudo = nucleo::analisar(&exemplo).unwrap();
+        (laudo.falhas, laudo.alertas) = Default::default();
+        let dado = |(campo, valor): (&'static str, &str)| nucleo::Dado {
+            campo: campo.into(),
+            valor: nucleo::Valor::Texto(valor.into()),
+            fonte: "Exemplo do teste".into(),
+            certeza: nucleo::Certeza::Indicio,
+            liberado: false,
+        };
+        let campos = [
+            ("Fabricante da câmera", "Fabricante Exemplo"),
+            ("Câmera", "Modelo X100"),
+            ("Lente", "Modelo X100 back triple camera 6.86mm f/1.78"),
+            ("Abertura", "f/1.8"),
+            ("Tempo de exposição", "1/120 s"),
+            ("ISO", "100"),
+            ("Distância focal", "6,9 mm"),
+            ("Flash", "não disparou, no automático"),
+            (nucleo::LOCALIZACAO, "-22.970700, -43.182300"),
+            ("Altitude (GPS)", "12 m acima do nível do mar"),
+            ("Direção da câmera", "245° (sudoeste)"),
+        ];
+        let grupo = Some("ExifTool".to_owned());
+        laudo.secoes.retain(|s| s.tipo != nucleo::TipoSecao::Metadados);
+        laudo.secoes.push(nucleo::Secao { tipo: nucleo::TipoSecao::Metadados, grupo, dados: campos.map(dado).into() });
+        let resultado = Resultado { json: String::new(), laudo, salvo_em: None };
+        let mut estado = Estado::novo(Analise::nova(|| {}));
+        let prefixo = exemplo.display().to_string();
+        estado.itens = vec![Item::novo(exemplo, Situacao::Pronto(Box::new(resultado)))];
+        estado.selecionado = Some(0);
+        for (nivel, nome) in ["arredores", "regiao", "mundo"].into_iter().enumerate() {
+            estado.vista.mapa.nivel = nivel;
+            estado.vista.revelar.pedir(format!("{prefixo}#camera"));
+            capturar_em(pasta, &format!("camera-{nome}"), (1280, 820), &mut estado);
+            capturar_em(pasta, &format!("camera-{nome}-estreita"), (480, 1500), &mut estado);
+        }
+        estado.vista.mapa_na_internet = lugares::Posicao::nova(-22.9707, -43.1823);
+        capturar(pasta, "camera-confirmar", &mut estado);
+        capturar_em(pasta, "camera-confirmar-estreita", (480, 760), &mut estado);
+        // Esc desiste, e nada é aberto.
+        teclar((1120, 760), &[Tecla::Escape], |ui| principal(ui, &mut estado)).unwrap();
+        assert_eq!(estado.vista.mapa_na_internet, None);
+    }
+
+    /// O botão da navegação não sai da ponta: o mesmo clique esconde e mostra.
+    #[test]
+    fn o_botao_da_navegacao_fica_no_lugar() {
+        let mut estado = Estado::novo(Analise::com(|| {}, |_, _| Err("sem análise no teste".into())));
+        let destino = pasta_de_capturas().join("clique-navegacao.png");
+        for aberta in [false, true, false] {
+            clicar_e_gravar(&destino, (1280, 820), false, &[(23.0, 20.0)], |ui| principal(ui, &mut estado)).unwrap();
+            assert_eq!(estado.lateral_aberta, aberta);
+        }
+    }
+
+    /// As imagens do README, com os arquivos de `exemplos/` copiados para a pasta pública:
+    /// `cargo test -p app imagens_do_readme -- --ignored`. Saem em `vestigio-capturas`.
+    #[test]
+    #[ignore = "só para refazer as imagens do README"]
+    fn imagens_do_readme() {
+        const NOMES: [&str; 9] = [
+            "proposta-com-tarja.pdf",
+            "contrato-alterado.pdf",
+            "foto-com-tarja.jpg",
+            "foto-original.jpg",
+            "foto-com-local.jpg",
+            "email-com-anexo.eml",
+            "ata-com-texto-apagado.docx",
+            "relatorio-original.docx",
+            "relatorio-modificado.docx",
+        ];
+        let (pasta, exemplos) = (pasta_de_capturas(), Path::new(r"C:\Users\Public\Documents\Exemplos"));
+        let mut estado = Estado::novo(Analise::com(|| {}, |_, _| Err("sem análise".into())));
+        estado.ligar_comparacao(std::sync::Arc::new(|c: &Path, _: &isolamento::Cancelamento| {
+            let ficha = nucleo::extrair_impressao(c).map_err(|e| e.to_string())?;
+            Ok((ficha, nucleo::figura_do_arquivo(c, 360).ok()))
+        }));
+        for nome in NOMES {
+            let caminho = exemplos.join(nome);
+            let laudo = nucleo::analisar(&caminho).unwrap();
+            assert!(laudo.falhas.is_empty(), "{nome}: {:?}", laudo.falhas);
+            let resultado = Resultado { json: String::new(), laudo, salvo_em: None };
+            estado.itens.push(Item::novo(caminho, Situacao::Pronto(Box::new(resultado))));
+        }
+        let gravar = |estado: &mut Estado, nome: &str| {
+            // Mais alta, para o mapa caber.
+            let altura = if nome == "local" { 1010 } else { 800 };
+            gravar_png(&pasta.join(format!("readme-{nome}.png")), (1200, altura), false, |ui| principal(ui, estado)).unwrap();
+        };
+        for (indice, nome, ancora) in [(0, "laudo", ""), (2, "foto", ""), (4, "local", "#camera"), (5, "email", "")] {
+            estado.selecionado = Some(indice);
+            let caminho = estado.itens[indice].caminho.clone();
+            if nome == "foto" {
+                let (foto, miniatura) = nucleo::foto_e_miniatura(&caminho, 480).unwrap();
+                estado.vista.figuras = Figuras::com(caminho.clone(), [foto, miniatura]);
+            }
+            if !ancora.is_empty() {
+                estado.vista.revelar.pedir(format!("{}{ancora}", caminho.display()));
+            }
+            gravar(&mut estado, nome);
+        }
+        estado.abrir_comparacao();
+        estado.comparar.lados = [Some(estado.itens[7].caminho.clone()), None];
+        let outro = estado.itens[8].caminho.clone();
+        estado.escolher_lado(1, outro);
+        while estado.comparar.andando {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            estado.receber();
+        }
+        gravar(&mut estado, "comparar");
+    }
+
+    /// O caminho de quem usa o mouse: sumário, menus, um destino da lateral e "Voltar".
+    #[test]
+    fn os_cliques_levam_aonde_dizem() {
+        const TAMANHO: (u16, u16) = (1280, 820);
+        let pasta = pasta_de_capturas();
+        let mut estado = laudo_cheio(&pasta);
+        let clicar = |estado: &mut Estado, nome: &str, pontos: &[(f32, f32)]| {
+            let destino = pasta.join(format!("clique-{nome}.png"));
+            clicar_e_gravar(&destino, TAMANHO, false, pontos, |ui| principal(ui, estado)).unwrap();
+        };
+        clicar(&mut estado, "sumario", &[(1135.0, 397.0)]);
+        clicar(&mut estado, "mais", &[(1238.0, 73.0)]);
+        clicar(&mut estado, "filtrar", &[(230.0, 335.0)]);
+        clicar(&mut estado, "adicionar", &[(185.0, 70.0)]);
+        clicar(&mut estado, "exportar", &[(74.0, 212.0)]);
+        assert_eq!(estado.tela(), Tela::Exportar);
+        clicar(&mut estado, "voltar", &[(322.0, 71.0)]);
+        assert_eq!(estado.tela(), Tela::Arquivos);
+        clicar(&mut estado, "ajustes", &[(1118.0, 20.0)]);
+        assert_eq!(estado.tela(), Tela::Ajustes);
+    }
+
+    /// Na gaveta, Esc fecha só ela; escolher um destino também a fecha.
+    #[test]
+    fn a_gaveta_fecha_antes_da_tela() {
+        let mut estado = Estado::novo(Analise::com(|| {}, |_, _| Err("sem análise no teste".into())));
+        for tela in [Tela::Comparar, Tela::Casos, Tela::Exportar, Tela::ConectarIa, Tela::Ajustes, Tela::Arquivos] {
+            estado.gaveta = true;
+            estado.ir_para(tela);
+            assert_eq!((estado.tela(), estado.gaveta), (tela, false));
+        }
+        estado.abrir_ajustes();
+        estado.gaveta = true;
+        teclar((480, 760), &[Tecla::Escape], |ui| principal(ui, &mut estado)).unwrap();
+        assert_eq!((estado.tela(), estado.gaveta), (Tela::Ajustes, false));
+    }
+
     /// Só o teclado: Esc volta, as setas andam pela lista, Tab chega a um botão e Enter o
     /// aciona. Nada aqui abre diálogo do Windows, que travaria o teste.
     #[test]
@@ -301,10 +463,12 @@ mod testes {
         apertar(&mut estado, &[Tecla::Escape]);
         assert!(!estado.ajustes.aberto, "Esc volta");
 
-        // Sem arquivos, o primeiro controle da tela é o "Voltar" da barra.
+        // Com a navegação escondida: o botão dela, as configurações e, já no conteúdo, "Voltar".
+        estado.lateral_aberta = false;
         estado.abrir_ajustes();
-        apertar(&mut estado, &[Tecla::Tab, Tecla::Enter]);
-        assert!(!estado.ajustes.aberto, "Tab e Enter no Voltar");
+        apertar(&mut estado, &[Tecla::Tab, Tecla::Tab, Tecla::Tab, Tecla::Enter]);
+        assert!(!estado.ajustes.aberto && !estado.lateral_aberta, "Tab e Enter no Voltar");
+        estado.lateral_aberta = true;
 
         estado.itens = ["a.txt", "b.txt", "c.txt"].map(|n| Item::novo(n.into(), Situacao::Cancelado)).into();
         estado.selecionado = Some(0);
@@ -395,7 +559,9 @@ mod testes {
             3 0 obj\n<< /Author (Maria de Souza) /Producer (Editor de Exemplo 3.1) \
             /CreationDate (D:20260311093000-03'00') /ModDate (D:20260402181500) >>\nendobj\n\
             trailer\n<< /Root 1 0 R /Info 3 0 R >>\n%%EOF\n%%EOF\n";
-        std::fs::write(&exemplo, pdf).unwrap();
+        // Outro teste pode estar lendo o mesmo arquivo.
+        static GRAVADO: std::sync::Once = std::sync::Once::new();
+        GRAVADO.call_once(|| std::fs::write(&exemplo, pdf).unwrap());
         let mut laudo = nucleo::analisar(&exemplo).unwrap();
         let longo = "Cláusula retirada: o pagamento será feito em parcela única, sem reajuste. ".repeat(30);
         let endereco = format!("https://exemplo.invalid/anexos/{}", "a1b2c3d4".repeat(20));
@@ -475,6 +641,8 @@ mod testes {
         let prefixo = estado.itens[0].caminho.display().to_string();
         estado.vista.revelar.pedir(format!("{prefixo}#contradicoes"));
         capturar(pasta, "revelado", &mut estado);
+        estado.vista.figuras = Figuras::com(estado.itens[0].caminho.clone(), [pontos(300, 200, 40), pontos(160, 120, 200)]);
+        capturar_em(pasta, "com-sumario", (1280, 820), &mut estado);
     }
 
     /// A escolha, a comparação de textos e de imagens, com nomes longos.

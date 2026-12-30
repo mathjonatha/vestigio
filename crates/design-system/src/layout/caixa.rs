@@ -60,6 +60,12 @@ impl<'a> Caixa<'a> {
         self
     }
 
+    /// Só em cima e embaixo; vale mais que [`Caixa::margem`].
+    pub fn margem_vertical(mut self, espaco: Espaco) -> Self {
+        self.0.pad_y = espaco.pontos();
+        self
+    }
+
     pub fn largura(mut self, medida: Medida) -> Self {
         self.0.width = medida.bruta();
         self

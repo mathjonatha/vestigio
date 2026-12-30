@@ -1,12 +1,15 @@
 //! App de desktop. Com `--analisar-isolado <arquivo>`, o mesmo executável vira o
 //! processo separado que lê o arquivo (ver o crate `isolamento`). Com `--mcp`, vira o
 //! servidor MCP, sem janela (ver o crate `mcp`). Com `--atualizar`, procura a versão nova
-//! (ver o crate `atualizacao`).
+//! (ver o crate `atualizacao`). Com o nome `Vestigio-instalador.exe`, ou com
+//! `--desinstalar`, é o instalador (ver `instalador.rs` e o crate `instalacao`).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod estado;
 mod figuras;
+mod instalador;
+mod mapa;
 mod painel_ajustes;
 mod painel_atualizacao;
 mod painel_casos;
@@ -39,9 +42,11 @@ static ALOCADOR: isolamento::Alocador = isolamento::Alocador;
 pub const NOME: &str = "Vestígio";
 
 fn main() -> ExitCode {
-    if let Some(codigo) = isolamento::atender().or_else(mcp::atender).or_else(atualizacao::atender) {
+    if let Some(codigo) = isolamento::atender().or_else(mcp::atender).or_else(atualizacao::atender).or_else(instalador::atender) {
         return codigo;
     }
+    isolamento::preparar_exiftool();
+    std::thread::spawn(instalacao::conferir_registro);
     let abriu = Janela::nova(NOME).abrir(
         |despertador| {
             let (outro, terceiro, quarto) = (despertador.clone(), despertador.clone(), despertador.clone());

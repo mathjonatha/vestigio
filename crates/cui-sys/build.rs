@@ -14,6 +14,7 @@ const TRADUCOES: &[(&str, &str, &str)] = &[
     ("cui_extras.c", "recent ? \"Copied\" : \"Copy\"", "recent ? \"Copiado\" : \"Copiar\""),
     ("cui_overlay.c", "bo.tooltip = \"Close\"", "bo.tooltip = \"Fechar\""),
     ("cui_widgets.c", "bo.tooltip = \"Dismiss\"", "bo.tooltip = \"Dispensar\""),
+    ("cui_actions.c", "\"More options\"", "\"Outras opções\""),
     ("cui_diff.c", "\"%d unchanged line%s\"", "\"%d linha%s sem mudança\""),
     ("cui_diff.c", "\"Not enough memory to compare these texts\"", "\"Falta memória para comparar os textos\""),
     ("cui_diff.c", "\"Both texts are empty\"", "\"Os dois textos estão vazios\""),

@@ -10,6 +10,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+exiftool.workspace = true
 nucleo.workspace = true
 serde_json.workspace = true
 vestigios.workspace = true

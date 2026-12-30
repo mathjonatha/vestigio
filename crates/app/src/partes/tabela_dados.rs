@@ -25,6 +25,9 @@ pub fn tabela_dados(ui: &mut Ui, id: &str, dados: &[Dado], prefixo: &str, vista:
     }
 }
 
+/// O que a tabela gasta fora da coluna do valor: as outras três, os respiros e as margens.
+const FORA_DO_VALOR: f32 = 380.0;
+
 /// Um trecho dos dados de uma seção, a partir da linha `inicio`.
 struct Parte<'a> {
     id: String,
@@ -85,7 +88,9 @@ fn empilhados(ui: &mut Ui, parte: &Parte, vista: &mut VistaLaudo) {
 fn valor_e_fonte(ui: &mut Ui, dado: &Dado, chave: &str, vista: &mut VistaLaudo) {
     Caixa::coluna().largura(Medida::Preencher).espaco(Espaco::Xxs).mostrar(ui, |ui| {
         let aberto = vista.abertos.contains(chave);
-        if TextoLongo::novo(chave, &dado.valor.to_string()).sem_copiar().mostrar(ui, aberto) {
+        // Um hash mais largo que a coluna empurraria o botão de copiar para fora da tabela.
+        let letras = (!ui.estreita()).then(|| ((vista.largura - FORA_DO_VALOR) / 7.4).clamp(24.0, 90.0) as usize);
+        if TextoLongo::novo(chave, &dado.valor.to_string()).sem_copiar().letras(letras).mostrar(ui, aberto) {
             vista.alternar(chave);
         }
         Texto::legenda(&dado.fonte).mostrar(ui);

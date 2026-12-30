@@ -41,11 +41,24 @@ pub struct Estado {
     pub selecionado: Option<usize>,
     pub aba: usize,
     pub lateral_aberta: bool,
+    /// Na janela estreita, a lateral aberta por cima do conteúdo.
+    pub gaveta: bool,
     pub ia: PainelIa,
     pub exportacao: PainelExportacao,
     pub vista: VistaLaudo,
     analise: Analise,
     pedidos: u64,
+}
+
+/// Os destinos do app. A lateral mostra todos menos os ajustes, que ficam na barra do topo.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tela {
+    Arquivos,
+    Comparar,
+    Casos,
+    Exportar,
+    ConectarIa,
+    Ajustes,
 }
 
 pub struct Item {
@@ -99,6 +112,7 @@ impl Estado {
             selecionado: None,
             aba: 0,
             lateral_aberta: true,
+            gaveta: false,
             ia: PainelIa::default(),
             exportacao: PainelExportacao::default(),
             vista: VistaLaudo::default(),
@@ -128,8 +142,32 @@ impl Estado {
         self.fechar_paineis();
     }
 
+    /// A tela que está à vista.
+    pub fn tela(&self) -> Tela {
+        match () {
+            () if self.ajustes.aberto => Tela::Ajustes,
+            () if self.comparar.aberto => Tela::Comparar,
+            () if self.casos.aberto => Tela::Casos,
+            () if self.exportacao.aberto => Tela::Exportar,
+            () if self.ia.aberto => Tela::ConectarIa,
+            () => Tela::Arquivos,
+        }
+    }
+
+    pub fn ir_para(&mut self, tela: Tela) {
+        match tela {
+            Tela::Arquivos => self.fechar_paineis(),
+            Tela::Comparar => self.abrir_comparacao(),
+            Tela::Casos => self.abrir_painel_casos(),
+            Tela::Exportar => self.abrir_exportacao(),
+            Tela::ConectarIa => self.abrir_ia(),
+            Tela::Ajustes => self.abrir_ajustes(),
+        }
+    }
+
     /// Volta ao arquivo selecionado.
     pub fn fechar_paineis(&mut self) {
+        self.gaveta = false;
         self.ia.aberto = false;
         self.exportacao.aberto = false;
         self.casos.aberto = false;

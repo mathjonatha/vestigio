@@ -31,7 +31,7 @@ pub struct Config {
 pub struct Ajustes {
     /// "claro", "escuro" ou vazio para o do Windows.
     pub tema: String,
-    /// O `ExifTool.exe` que o usuário apontou. `None`: o app procura nos lugares conhecidos.
+    /// O `ExifTool.exe` que o usuário apontou. `None`: vale o que vem no app.
     pub exiftool: Option<PathBuf>,
     /// O usuário desligou a atualização automática.
     pub nao_atualizar: bool,

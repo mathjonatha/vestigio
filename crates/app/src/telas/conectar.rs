@@ -6,24 +6,33 @@ use design_system::dialogos::escolher_pasta;
 use design_system::prelude::*;
 use mcp::{Linha, Quadro, Situacao};
 
+use crate::estado::Estado;
 use crate::painel_ia::PainelIa;
 use crate::servicos::ia::Pedido;
 
-pub fn mostrar(ui: &mut Ui, painel: &mut PainelIa) {
+pub fn mostrar(ui: &mut Ui, estado: &mut Estado) {
+    let apoio = "Programas de IA deste computador podem analisar arquivos das pastas que você permitir.";
+    if Topo::novo("Conectar IA", apoio).mostrar(ui, |_| {}) {
+        estado.fechar_paineis();
+    }
+    let painel = &mut estado.ia;
     let mut pedido = None;
-    Rolagem::nova("conectar").margem(Espaco::L).espaco(Espaco::Xl).mostrar(ui, |ui| {
-        Cabecalho::novo("Conectar IA", "Programas de IA deste computador podem analisar arquivos das pastas que você permitir.")
-            .sem_acoes(ui);
-        avisos(ui, painel);
-        let Some(quadro) = &painel.quadro else {
-            Texto::secundario("Procurando os programas de IA.").mostrar(ui);
-            return;
-        };
-        let livre = painel.ocupado == 0;
-        pastas(ui, quadro, livre, &mut pedido);
-        laudos(ui, quadro, livre, &mut pedido);
-        programas(ui, quadro, livre, &mut pedido);
-        registro(ui, quadro, livre, &mut pedido);
+    Rolagem::nova("conectar").margem(Espaco::L).mostrar(ui, |ui| {
+        Caixa::coluna().largura(Medida::Preencher).largura_maxima(LARGURA_DE_LEITURA).espaco(Espaco::Xl).mostrar(ui, |ui| {
+            avisos(ui, painel);
+            let Some(quadro) = &painel.quadro else {
+                Caixa::linha().espaco(Espaco::S).mostrar(ui, |ui| {
+                    giro(ui);
+                    Texto::secundario("Procurando os programas de IA.").mostrar(ui);
+                });
+                return;
+            };
+            let livre = painel.ocupado == 0;
+            pastas(ui, quadro, livre, &mut pedido);
+            laudos(ui, quadro, livre, &mut pedido);
+            programas(ui, quadro, livre, &mut pedido);
+            registro(ui, quadro, livre, &mut pedido);
+        });
     });
     if let Some(pedido) = pedido {
         painel.pedir(pedido);
@@ -65,14 +74,11 @@ fn pastas(ui: &mut Ui, quadro: &Quadro, livre: bool, pedido: &mut Option<Pedido>
         for pasta in &quadro.pastas {
             let nome = pasta.to_string_lossy();
             ui.escopo(&nome, |ui| {
-                Caixa::coluna().largura(Medida::Preencher).espaco(Espaco::Xxs).mostrar(ui, |ui| {
-                    Texto::corpo(&nome).selecionavel().mostrar(ui);
-                    Caixa::linha().mostrar(ui, |ui| {
-                        if Botao::discreto("Remover pasta").tamanho(Tamanho::Pequeno).icone(Icone::REMOVER).desabilitado(!livre).mostrar(ui)
-                        {
-                            *pedido = Some(Pedido::RemoverPasta(pasta.clone()));
-                        }
-                    });
+                Caixa::linha().largura(Medida::Preencher).espaco(Espaco::Xs).mostrar(ui, |ui| {
+                    Texto::corpo(&quebrar_palavras(&nome, if ui.estreita() { 36 } else { 80 })).selecionavel().mostrar(ui);
+                    if Botao::so_icone(Icone::REMOVER, "Não permitir mais esta pasta").desabilitado(!livre).mostrar(ui) {
+                        *pedido = Some(Pedido::RemoverPasta(pasta.clone()));
+                    }
                 });
             });
         }
@@ -98,7 +104,7 @@ fn laudos(ui: &mut Ui, quadro: &Quadro, livre: bool, pedido: &mut Option<Pedido>
             {
                 *pedido = Some(Pedido::PastaDeLaudos(Some(PathBuf::from(pasta))));
             }
-            if quadro.pasta_de_laudos.is_some() && Botao::discreto("Não permitir").icone(Icone::FECHAR).desabilitado(!livre).mostrar(ui) {
+            if quadro.pasta_de_laudos.is_some() && Botao::novo("Não permitir").icone(Icone::FECHAR).desabilitado(!livre).mostrar(ui) {
                 *pedido = Some(Pedido::PastaDeLaudos(None));
             }
         });
@@ -197,7 +203,7 @@ fn registro(ui: &mut Ui, quadro: &Quadro, livre: bool, pedido: &mut Option<Pedid
             });
         }
         Caixa::linha().mostrar(ui, |ui| {
-            if Botao::discreto("Atualizar").tamanho(Tamanho::Pequeno).icone(Icone::ATUALIZAR).desabilitado(!livre).mostrar(ui) {
+            if Botao::novo("Atualizar lista").tamanho(Tamanho::Pequeno).icone(Icone::ATUALIZAR).desabilitado(!livre).mostrar(ui) {
                 *pedido = Some(Pedido::Atualizar);
             }
         });

@@ -79,7 +79,7 @@ dependencies = [
 
 [[package]]
 name = "app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "atualizacao",
  "calamine",
@@ -87,9 +87,11 @@ dependencies = [
  "comparacao",
  "design-system",
  "embed-resource",
+ "instalacao",
  "isolamento",
  "jiff 0.2.46",
  "kamadak-exif",
+ "lugares",
  "mcp",
  "nucleo",
  "png",
@@ -207,7 +209,7 @@ checksum = "239d25181cb40f1955529367ee495e35d03aab4e578028f41e7abc8b21c367a8"
 
 [[package]]
 name = "atualizacao"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "p256",
  "serde",
@@ -603,7 +605,7 @@ dependencies = [
 
 [[package]]
 name = "casos"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff 0.2.46",
  "nucleo",
@@ -769,7 +771,7 @@ dependencies = [
 
 [[package]]
 name = "cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "isolamento",
  "jiff 0.2.46",
@@ -873,7 +875,7 @@ dependencies = [
 
 [[package]]
 name = "comparacao"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "lopdf",
  "nucleo",
@@ -1093,7 +1095,7 @@ dependencies = [
 
 [[package]]
 name = "cui-sys"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cc",
 ]
@@ -1248,7 +1250,7 @@ dependencies = [
 
 [[package]]
 name = "design-system"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cui-sys",
  "tempfile",
@@ -1453,6 +1455,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f1a05365e3b1c6d1650318537c7460c6923f1abdd272ad6842baa2b509957a06"
 dependencies = [
  "num-traits",
+]
+
+[[package]]
+name = "exiftool"
+version = "0.2.0"
+dependencies = [
+ "blake3",
+ "tempfile",
+ "zip",
 ]
 
 [[package]]
@@ -2421,6 +2432,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "instalacao"
+version = "0.2.0"
+dependencies = [
+ "atualizacao",
+ "exiftool",
+ "tempfile",
+ "windows",
+]
+
+[[package]]
 name = "iref"
 version = "3.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2444,8 +2465,9 @@ dependencies = [
 
 [[package]]
 name = "isolamento"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "exiftool",
  "nucleo",
  "png",
  "serde_json",
@@ -2787,6 +2809,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "lugares"
+version = "0.2.0"
+
+[[package]]
 name = "mail-parser"
 version = "0.11.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2797,7 +2823,7 @@ dependencies = [
 
 [[package]]
 name = "mcp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "casos",
  "comparacao",
@@ -2941,7 +2967,7 @@ dependencies = [
 
 [[package]]
 name = "nucleo"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "blake3",
  "c2pa",
@@ -2953,6 +2979,7 @@ dependencies = [
  "jpeg-decoder",
  "kamadak-exif",
  "lopdf",
+ "lugares",
  "mail-parser",
  "p256",
  "p384",
@@ -3917,7 +3944,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "relatorio"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "calamine",
  "comemo",
@@ -5757,7 +5784,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vestigios"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cfb 0.17.0",
  "jiff 0.2.46",

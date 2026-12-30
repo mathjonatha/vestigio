@@ -20,11 +20,12 @@ pub struct Texto<'a> {
     cor: Cor,
     uma_linha: bool,
     selecionavel: bool,
+    centrado: bool,
 }
 
 impl<'a> Texto<'a> {
     fn novo(texto: &'a str, papel: Papel, cor: Cor) -> Self {
-        Self { texto, papel, cor, uma_linha: false, selecionavel: false }
+        Self { texto, papel, cor, uma_linha: false, selecionavel: false, centrado: false }
     }
 
     /// Título da página (22 pt). Um por tela.
@@ -79,6 +80,13 @@ impl<'a> Texto<'a> {
         self
     }
 
+    /// Linhas no meio da largura: só para o texto que está sozinho na tela, como no
+    /// instalador. Não tem efeito em títulos.
+    pub fn centrado(mut self) -> Self {
+        self.centrado = true;
+        self
+    }
+
     pub fn mostrar(self, ui: &mut Ui) {
         let texto = ui.lido(self.texto);
         let (font, size) = match self.papel {
@@ -98,6 +106,7 @@ impl<'a> Texto<'a> {
             color: self.cor.bruta(),
             nowrap: self.uma_linha,
             selectable: self.selecionavel,
+            align: if self.centrado { sys::CUI_TEXT_CENTER } else { sys::CUI_TEXT_START },
             width: if self.uma_linha { Medida::Conteudo } else { Medida::Preencher }.bruta(),
             ..Default::default()
         };

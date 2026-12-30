@@ -17,12 +17,13 @@ pub struct TextoLongo<'a> {
     chave: &'a str,
     texto: &'a str,
     copiar: bool,
+    letras: Option<usize>,
 }
 
 impl<'a> TextoLongo<'a> {
     /// `chave` separa os botões deste texto dos de outros.
     pub fn novo(chave: &'a str, texto: &'a str) -> Self {
-        Self { chave, texto, copiar: true }
+        Self { chave, texto, copiar: true, letras: None }
     }
 
     /// Para quando já há um botão de copiar ao lado.
@@ -31,10 +32,16 @@ impl<'a> TextoLongo<'a> {
         self
     }
 
+    /// Quantas letras cabem numa linha, quando o texto está numa coluna estreita.
+    pub fn letras(mut self, letras: Option<usize>) -> Self {
+        self.letras = letras;
+        self
+    }
+
     /// `true` quando o usuário pede para abrir ou fechar; quem guarda é a tela.
     pub fn mostrar(self, ui: &mut Ui, aberto: bool) -> bool {
         // O CUI só quebra em espaço: um endereço comprido alargaria a tela inteira.
-        let maximo = ((ui.area().0 - 480.0) / 8.0).clamp(28.0, 90.0) as usize;
+        let maximo = self.letras.unwrap_or(((ui.area().0 - 480.0) / 8.0).clamp(28.0, 90.0) as usize);
         let Some(corte) = corte(self.texto, FECHADO, LINHAS) else {
             let inteiro = quebrar_palavras(self.texto, maximo);
             Texto::corpo(&inteiro).selecionavel().mostrar(ui);
@@ -49,7 +56,7 @@ impl<'a> TextoLongo<'a> {
                 Caixa::linha().espaco(Espaco::Xs).quebrar().mostrar(ui, |ui| {
                     let rotulo =
                         if aberto { "Recolher".to_owned() } else { format!("Mostrar tudo ({} caracteres)", self.texto.chars().count()) };
-                    trocou = Botao::discreto(&rotulo).tamanho(Tamanho::Pequeno).mostrar(ui);
+                    trocou = Botao::ligacao(&rotulo).tamanho(Tamanho::Pequeno).mostrar(ui);
                     if self.copiar {
                         botao_copiar(ui, "copiar", self.texto);
                     }

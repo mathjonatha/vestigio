@@ -52,10 +52,10 @@ pub fn mostrar(ui: &mut Ui, caminho: &Path, vista: &mut VistaLaudo) {
             if Botao::novo("Ir").tamanho(Tamanho::Pequeno).mostrar(ui) {
                 visor.ir_para_o_campo();
             }
-            if visor.inicio > 0 && Botao::discreto("Anterior").tamanho(Tamanho::Pequeno).mostrar(ui) {
+            if visor.inicio > 0 && Botao::novo("Anterior").tamanho(Tamanho::Pequeno).mostrar(ui) {
                 visor.janela_anterior();
             }
-            if visor.inicio + JANELA < visor.tamanho && Botao::discreto("Seguinte").tamanho(Tamanho::Pequeno).mostrar(ui) {
+            if visor.inicio + JANELA < visor.tamanho && Botao::novo("Seguinte").tamanho(Tamanho::Pequeno).mostrar(ui) {
                 visor.proxima_janela();
             }
         });

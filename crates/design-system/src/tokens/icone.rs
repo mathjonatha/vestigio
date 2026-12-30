@@ -30,6 +30,10 @@ icones! {
     ARQUIVO = CUI_ICON_FILE,
     DOCUMENTO = CUI_ICON_FILE_TEXT,
     IMAGEM = CUI_ICON_IMAGE,
+    /// A câmera, os ajustes dela e o lugar da foto.
+    CAMERA = CUI_ICON_CAMERA,
+    /// Um lugar no mapa.
+    LUGAR = CUI_ICON_MAP_PIN,
     VIDEO = CUI_ICON_VIDEO,
     AUDIO = CUI_ICON_MUSIC,
     COMPACTADO = CUI_ICON_ARCHIVE,
@@ -52,6 +56,19 @@ icones! {
     LOCAL = CUI_ICON_SHIELD,
     AJUSTES = CUI_ICON_SETTINGS,
     HISTORICO = CUI_ICON_HISTORY,
+    /// Dois arquivos lado a lado.
+    COMPARAR = CUI_ICON_LAYERS,
+    /// Os casos salvos.
+    CASO = CUI_ICON_BRIEFCASE,
+    /// As outras ações de um item.
+    MAIS = CUI_ICON_ELLIPSIS,
+    FILTRAR = CUI_ICON_SLIDERS_HORIZONTAL,
+    /// Ir para uma parte da página.
+    IR = CUI_ICON_ARROW_DOWN,
+    /// Trocar um lado pelo outro.
+    TROCAR = CUI_ICON_REPEAT,
+    TECLADO = CUI_ICON_KEYBOARD,
+    APARENCIA = CUI_ICON_PALETTE,
 }
 
 impl Icone {

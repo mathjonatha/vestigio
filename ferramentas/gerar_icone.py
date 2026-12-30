@@ -57,6 +57,8 @@ if __name__=='__main__':
     para(1024).save(f'{d}/icone.png')
     ims=[para(t) for t in tam]; ims[-1].save(f'{d}/vestigio.ico',sizes=[(t,t) for t in tam],append_images=ims[:-1])
     marca=icone(80,**MEDIO).crop((3,3,77,77)); open(f'{d}/marca-74.rgba','wb').write(marca.tobytes())
+    # A do instalador: a de 256, sem a margem.
+    g=para(256); open(f'{d}/marca-224.rgba','wb').write(g.crop(g.getbbox()).resize((224,224),Image.LANCZOS).tobytes())
     m=Image.new('RGB',(1250,560),(238,238,240)); ImageDraw.Draw(m).rectangle((600,280,1250,560),fill=(24,24,26))
     x=para(1024).resize((512,512),Image.LANCZOS); m.paste(x,(24,24),x)
     for linha in(0,1):

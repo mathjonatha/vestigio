@@ -10,8 +10,8 @@ use crate::servicos::Pedido;
 use crate::servicos::varredura::{MAXIMO, Passo, Varredura};
 
 /// Na ordem das opções da tela.
-pub const FILTROS: [&str; 3] = ["Todos", "Alertas", "Falhas"];
-pub const ORDENS: [&str; 3] = ["Entrada", "Nome", "Alertas"];
+pub const FILTROS: [&str; 3] = ["Todos", "Com alertas", "Com falhas"];
+pub const ORDENS: [&str; 3] = ["Ordem de entrada", "Nome", "Mais alertas primeiro"];
 
 pub struct Lista {
     pub busca: CampoTexto,

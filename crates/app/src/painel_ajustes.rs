@@ -40,7 +40,7 @@ impl PainelAjustes {
         self.gravar();
     }
 
-    /// `None` volta a procurar nos lugares conhecidos. Só um `ExifTool.exe` é aceito: é um
+    /// `None` volta ao que vem no app. Só um `ExifTool.exe` é aceito: é um
     /// programa que vai rodar sobre os arquivos analisados.
     pub fn escolher_exiftool(&mut self, caminho: Option<PathBuf>) {
         if let Some(c) = &caminho

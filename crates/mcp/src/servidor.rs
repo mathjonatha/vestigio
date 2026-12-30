@@ -82,6 +82,7 @@ pub fn atender() -> Option<ExitCode> {
 fn servir(cliente: String) -> Result<(), Box<dyn std::error::Error>> {
     let armazem = Armazem::do_sistema()?;
     isolamento::definir_exiftool(armazem.ajustes().exiftool);
+    isolamento::preparar_exiftool();
     let servidor = Servidor {
         anotador: Arc::new(Anotador::novo(armazem.pasta().to_owned(), cliente.clone())),
         cliente,

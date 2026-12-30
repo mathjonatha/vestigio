@@ -67,6 +67,12 @@ def exif(th):
     return b'Exif\0\0'+b+i0+mk+md+i1+th
 th=io.BytesIO(); cena(False).resize((320,240),Image.LANCZOS).save(th,'JPEG',quality=88)
 cena(True).save(d+'foto-com-tarja.jpg',quality=90,exif=exif(th.getvalue())); cena(False).save(d+'foto-original.jpg',quality=90,exif=exif(th.getvalue()))
+# foto com câmera, ajustes e lugar (o Parque Ibirapuera, em São Paulo)
+from PIL.TiffImagePlugin import IFDRational as R
+x=Image.Exif(); x[0x10f]='EXEMPLO'; x[0x110]='Camera 1'; x[0x132]='2026:11:14 17:42:10'
+s=x.get_ifd(0x8769); s.update({0x829a:R(1,250),0x829d:R(18,10),0x8827:64,0x9003:'2026:11:14 17:42:10',0x9011:'-03:00',0x9204:R(0,1),0x9207:5,0x9209:16,0x920a:R(69,10),0xa403:0,0xa405:26,0xa434:'Lente de exemplo 6.9mm f/1.8'})
+g=x.get_ifd(0x8825); g.update({0:b'\x02\x03\x00\x00',1:'S',2:(R(23),R(35),R(1464,100)),3:'W',4:(R(46),R(39),R(2736,100)),5:b'\x00',6:R(742),7:(R(20),R(42),R(8)),0x10:'T',0x11:R(252),0x1d:'2026:11:14',0x1f:R(48,10)})
+cena(False).save(d+'foto-com-local.jpg',quality=90,exif=x)
 # email com anexo
 e=('Received: from saida.exemplo.example (saida.exemplo.example [203.0.113.9]) by entrada.destino.example with ESMTPS id 7; Fri, 6 Nov 2026 12:40:05 +0000\r\nReceived: from notebook (unknown [198.51.100.7]) by saida.exemplo.example with ESMTPA id 3; Fri, 6 Nov 2026 09:40:01 -0300\r\nFrom: Carla Dias <carla@exemplo.example>\r\nTo: Moradores <moradores@destino.example>\r\nSubject: =?utf-8?B?'+base64.b64encode('Ata da reunião'.encode()).decode()+'?=\r\nDate: Fri, 6 Nov 2026 09:40:00 -0300\r\nX-Mailer: Correio de exemplo 2.0\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary="parte"\r\n\r\n--parte\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nSegue a ata.\r\n--parte\r\nContent-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document; name="ata.docx"\r\nContent-Disposition: attachment; filename="ata.docx"\r\nContent-Transfer-Encoding: base64\r\n\r\n')
 e+=base64.encodebytes(open(d+'ata-com-texto-apagado.docx','rb').read()).decode().replace('\n','\r\n')+'--parte--\r\n'

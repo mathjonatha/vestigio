@@ -24,7 +24,7 @@ mod texto;
 mod valor;
 mod xml;
 
-pub use analisadores::exiftool::VARIAVEL_EXIFTOOL;
+pub use analisadores::exiftool::{LOCALIZACAO, VARIAVEL_EXIFTOOL};
 pub use analisadores::figuras::{Figura, figura_do_arquivo, foto_e_miniatura};
 /// Título do alerta de quando a miniatura da foto difere dela.
 pub use analisadores::imagem::MINIATURA as ALERTA_MINIATURA;

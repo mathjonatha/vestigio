@@ -10,7 +10,7 @@ pub const VERSAO_FORMATO: u32 = 4;
 /// Número das regras do que pode sair do app (o `liberado` de cada dado e o que
 /// [`Laudo::para_fora`] tira). Aumente a cada mudança delas: um laudo guardado com outro
 /// número não vai para a IA (docs/arquitetura.md).
-pub const REGRAS_DE_SAIDA: u32 = 6;
+pub const REGRAS_DE_SAIDA: u32 = 7;
 
 /// Resultado da análise de um arquivo.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

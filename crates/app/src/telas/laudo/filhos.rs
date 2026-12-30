@@ -4,6 +4,7 @@ use design_system::prelude::*;
 use nucleo::Laudo;
 use relatorio::leitura::{self, Ramo};
 
+use super::alvo;
 use crate::partes::tabela_dados;
 use crate::vista_laudo::VistaLaudo;
 
@@ -11,11 +12,8 @@ use crate::vista_laudo::VistaLaudo;
 const FECHADOS: usize = 20;
 
 pub fn mostrar(ui: &mut Ui, laudo: &Laudo, prefixo: &str, vista: &mut VistaLaudo) {
-    if laudo.filhos.is_empty() {
-        return;
-    }
     let ramos = leitura::filhos(laudo);
-    let chave = format!("{prefixo}#filhos");
+    let chave = alvo::filhos(prefixo);
     let aberto = vista.abertos.contains(&chave);
     let visiveis: Vec<&Ramo> = match aberto {
         true => ramos.iter().collect(),
@@ -31,7 +29,7 @@ pub fn mostrar(ui: &mut Ui, laudo: &Laudo, prefixo: &str, vista: &mut VistaLaudo
             let rotulo = if aberto { "Mostrar menos".to_owned() } else { format!("Mostrar os outros {recolhidos}") };
             let clicado = ui.escopo(&chave, |ui| {
                 let mut clicado = false;
-                Caixa::linha().mostrar(ui, |ui| clicado = Botao::discreto(&rotulo).tamanho(Tamanho::Pequeno).mostrar(ui));
+                Caixa::linha().mostrar(ui, |ui| clicado = Botao::ligacao(&rotulo).tamanho(Tamanho::Pequeno).mostrar(ui));
                 clicado
             });
             if clicado {

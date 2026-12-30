@@ -1,0 +1,10 @@
+[package]
+name = "lugares"
+description = "Onde fica uma coordenada: a cidade de referência e os pontos do mapa. Sem rede: a base vai dentro do app."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

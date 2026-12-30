@@ -31,6 +31,7 @@ impl Ui<'_> {
     /// `ctx` precisa ser um contexto válido, entre `cui_begin_frame` e `cui_end_frame`,
     /// usado só por esta thread enquanto o `Ui` existir.
     pub(crate) unsafe fn novo(ctx: *mut sys::cui_ctx) -> Self {
+        crate::componentes::menu::passar_quadro();
         Self { ctx, procurada: None, achada: None, _quadro: PhantomData }
     }
 
@@ -106,6 +107,9 @@ impl Ui<'_> {
 
     /// -1 se a seta para cima foi apertada neste quadro, 1 se a para baixo, 0 se nenhuma.
     pub fn seta_vertical(&self) -> isize {
+        if crate::componentes::menu::ha_menu_aberto() {
+            return 0;
+        }
         // SAFETY: ctx é válido.
         let apertada = |tecla| unsafe { sys::cui_key_pressed(self.ctx, tecla) };
         match (apertada(sys::CUI_KEY_UP), apertada(sys::CUI_KEY_DOWN)) {
@@ -125,6 +129,11 @@ impl Ui<'_> {
     /// Abaixo desta largura a tela troca de estrutura (ver docs/design-system/padroes.md).
     pub fn estreita(&self) -> bool {
         self.area().0 < 760.0
+    }
+
+    /// Pouca altura: a navegação vira uma fileira de ícones para sobrar lugar à lista.
+    pub fn baixa(&self) -> bool {
+        self.area().1 < 620.0
     }
 
     /// Arquivos soltos na janela neste quadro. O Windows entrega no máximo 64 por vez.

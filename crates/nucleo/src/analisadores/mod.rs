@@ -1,6 +1,7 @@
 //! Um analisador por assunto. Para criar outro: arquivo novo aqui e uma linha em [`TODOS`].
 
 mod c2pa;
+mod camera;
 mod caracteres;
 mod codigos;
 mod dentro;

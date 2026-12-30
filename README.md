@@ -7,7 +7,7 @@
 <p align="center">Every file holds more than it shows.<br>Vestígio opens a document, a photo or an email and tells you <b>what was hidden, what was changed and where it came from</b>.</p>
 
 <p align="center">
-<a href="../../releases/latest/download/vestigio.exe"><b>Download for Windows</b></a>
+<a href="../../releases/latest/download/Vestigio-instalador.exe"><b>Download for Windows</b></a>
 &nbsp;&nbsp;·&nbsp;&nbsp;
 <a href="#try-it-with-the-sample-files"><b>Sample files</b></a>
 &nbsp;&nbsp;·&nbsp;&nbsp;
@@ -25,6 +25,12 @@ Vestígio ("trace" in Portuguese) answers by looking inside the file, not just a
 Many editors keep, inside the photo, a thumbnail from before the edit. Vestígio shows both side by side.
 
 <p align="center"><img src="imagens/foto.png" width="860" alt="A photo with the car's license plate covered by a bar, next to the thumbnail in which the plate can be read"></p>
+
+## Where the photo was taken, and with what
+
+A photo can store the camera, the lens, the time and even the exact place. Vestígio shows it all, with a map that works offline, and warns you when the time does not match the place.
+
+<p align="center"><img src="imagens/local.png" width="860" alt="Report on a photo with the camera, aperture, ISO, date and a map with the point where it was taken, in São Paulo"></p>
 
 ## What changed between two files
 
@@ -67,9 +73,9 @@ Each piece of information says where it came from and whether it is a **fact** o
 
 ## How to use
 
-1. [Download Vestígio](../../releases/latest/download/vestigio.exe). It is a single file, with nothing to install.
-2. Open it. Windows may show a warning, because the app does not come from the store: click **More info** and then **Run anyway**.
-3. Drag one file, several files or a whole folder into the window.
+1. [Download the installer](../../releases/latest/download/Vestigio-instalador.exe). Everything is included: there is nothing else to install.
+2. Open it and click **Instalar** (Install). Windows may show a warning, because the app does not come from the store: click **More info** and then **Run anyway**.
+3. Open Vestígio and drag one file, several files or a whole folder into the window.
 
 The app updates itself when a new version comes out. You can turn this off in **Configurações** (Settings).
 
@@ -84,18 +90,21 @@ All of them were made for this project; names and amounts are fictional, and the
 | [ata-com-texto-apagado.docx](../../raw/main/exemplos/ata-com-texto-apagado.docx) | What the minutes said before they were corrected |
 | [email-com-anexo.eml](../../raw/main/exemplos/email-com-anexo.eml) | What the attachment gives away without anyone opening it |
 | [foto-com-tarja.jpg](../../raw/main/exemplos/foto-com-tarja.jpg) | The license plate |
-| [relatorio-original.docx](../../raw/main/exemplos/relatorio-original.docx) and [relatorio-modificado.docx](../../raw/main/exemplos/relatorio-modificado.docx) | Use **Comparar com outro** (Compare with another) and find the amount that changed |
+| [foto-com-local.jpg](../../raw/main/exemplos/foto-com-local.jpg) | Where, when and with which settings it was taken |
+| [relatorio-original.docx](../../raw/main/exemplos/relatorio-original.docx) and [relatorio-modificado.docx](../../raw/main/exemplos/relatorio-modificado.docx) | Use **Comparar** (Compare) and find the amount that changed |
 
 ## Good to know
 
-- **Your files do not leave your computer.** The app only uses the internet to ask GitHub whether there is a new version. There is no sign-up, no ads and no usage tracking.
+- **Your files do not leave your computer.** The app only uses the internet to ask GitHub whether there is a new version. If you ask to see where a photo was taken on an online map, your browser opens it, and only the coordinates are sent. There is no sign-up, no ads and no usage tracking.
 - **It can be wrong.** An alert is an invitation to look closer, not an accusation. Ordinary programs sometimes hide text unintentionally.
 - **Finding nothing does not prove that a file is authentic.** Someone who rebuilds a file from scratch can erase the signs.
-- To read the data in photos, videos and audio, also install [ExifTool](https://exiftool.org), which is free. Everything else works without it.
+- Rather not install? The [single-file version](../../releases/latest/download/vestigio.exe) does the same. To remove the installed one, use **Installed apps** in Windows; you choose whether your saved cases go too.
 - If you use an AI program such as Claude Code, you can let it request reports on the folders you choose. It starts off, and the text of your documents is not handed over.
 - It runs on 64-bit Windows 10 and 11. The app is in Portuguese for now; English and Spanish will come later.
 
 ## Credits
 
+- Photo, video and audio data read with [ExifTool](https://exiftool.org), by Phil Harvey, in the Windows package by [Oliver Betz](https://oliverbetz.de).
+- Cities on the map: [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), condensed by ExifTool and by us.
 - Interface built with [CUI](https://github.com/mathjonatha/CUI), using the Inter and Geist fonts (SIL Open Font License) and Lucide icons (ISC).
 - Code under the [GPL-3.0](LICENSE) license. Third-party parts follow their own licenses, in [LICENCAS-DE-TERCEIROS.txt](LICENCAS-DE-TERCEIROS.txt).

@@ -8,7 +8,7 @@ use std::time::Duration;
 use jiff::tz::Offset;
 use serde_json::{Map, Value};
 
-use super::{Achados, Analisador, pdf_documento, tipo};
+use super::{Achados, Analisador, camera, pdf_documento, tipo};
 use crate::amostra::Amostra;
 use crate::pacote::{Pacote, fora_do_padrao, parece_zip, tipo_de_office};
 use crate::{CampoBruto, Dado, Erro, Fixo, TipoSecao, Valor, datas, prazo, processo_externo};
@@ -29,15 +29,29 @@ const MAX_SAIDA: usize = 16 * 1024 * 1024;
 /// usuário, que pode executar código.
 const ARGUMENTOS: &[&str] =
     &["-config", "", "-json", "-G1", "-struct", "-charset", "filename=utf8", "-api", "LargeFileSupport=1", "-c", "%+.6f", "-@", "-"];
-const AUSENTE: &str = "o ExifTool não foi encontrado, e os metadados de imagem, vídeo e áudio não foram lidos. \
-    Instale o ExifTool para Windows (exiftool.org) em %LOCALAPPDATA%\\Programs\\ExifTool ou ponha o ExifTool.exe \
-    e a pasta exiftool_files junto do app. No app, também dá para apontar o arquivo em Configurações.";
+const AUSENTE: &str = "o ExifTool, que vem no app, não pôde ser usado, e os metadados de imagem, vídeo e áudio não foram \
+    lidos. O antivírus pode tê-lo bloqueado, ou falta espaço no disco. Feche e abra o app para ele ser posto de novo, ou \
+    aponte outro ExifTool.exe em Configurações.";
 
 #[derive(Clone, Copy)]
 enum Tipo {
     Texto,
     /// Data; o segundo nome é o campo EXIF que guarda o fuso dela, à parte.
     Data(Option<&'static str>),
+    /// Um ajuste que o tradutor passa para o português. O que ele não reconhece fica como veio.
+    Ajuste(fn(&str) -> Option<String>),
+}
+
+/// Os campos do lugar, que o app também procura pelo nome.
+pub const LOCALIZACAO: &str = "Localização (GPS)";
+pub const CIDADE: &str = "Cidade de referência";
+const FONTE_DA_CIDADE: &str = "Coordenada do GPS e base de cidades GeoNames, sem internet";
+
+/// A cidade da coordenada, para quem lê o laudo não depender de um mapa.
+pub(super) fn cidade_de(coordenada: &str) -> Option<Dado> {
+    let lugar = lugares::descrever(lugares::Posicao::ler(coordenada)?)?;
+    // Diz onde a pessoa estava: como a coordenada, não sai do app.
+    Some(Dado { liberado: false, ..Dado::indicio(CIDADE, lugar, FONTE_DA_CIDADE) })
 }
 
 /// Só o que ajuda a ler o laudo, na ordem em que aparece. `Grupo:Campo` restringe o grupo.
@@ -82,14 +96,28 @@ const CAMPOS: &[(&str, &str, Tipo)] = &[
     ("Lente", "LensModel", Tipo::Texto),
     ("Número de série", "SerialNumber", Tipo::Texto),
     ("Número de série", "BodySerialNumber", Tipo::Texto),
+    // Só do EXIF: os blocos de cada fabricante repetem esses nomes com outro sentido.
+    ("Abertura", "ExifIFD:FNumber", Tipo::Ajuste(camera::abertura)),
+    ("Tempo de exposição", "ExifIFD:ExposureTime", Tipo::Ajuste(camera::exposicao)),
+    ("ISO", "ExifIFD:ISO", Tipo::Ajuste(camera::iso)),
+    ("Distância focal", "ExifIFD:FocalLength", Tipo::Ajuste(camera::milimetros)),
+    ("Distância focal em 35 mm", "ExifIFD:FocalLengthIn35mmFormat", Tipo::Ajuste(camera::milimetros)),
+    ("Flash", "ExifIFD:Flash", Tipo::Ajuste(camera::flash)),
+    ("Zoom digital", "ExifIFD:DigitalZoomRatio", Tipo::Ajuste(camera::zoom)),
+    ("Compensação de exposição", "ExifIFD:ExposureCompensation", Tipo::Ajuste(camera::compensacao)),
+    ("Modo de exposição", "ExifIFD:ExposureProgram", Tipo::Ajuste(camera::programa)),
+    ("Medição de luz", "ExifIFD:MeteringMode", Tipo::Ajuste(camera::medicao)),
+    ("Balanço de branco", "ExifIFD:WhiteBalance", Tipo::Ajuste(camera::branco)),
     ("Capturado em", "DateTimeOriginal", Tipo::Data(Some("OffsetTimeOriginal"))),
     ("Data de criação", "CreateDate", Tipo::Data(Some("OffsetTimeDigitized"))),
     ("Data de criação", "CreationDate", Tipo::Data(None)),
     ("Data de criação", "MediaCreateDate", Tipo::Data(None)),
     ("Data de modificação", "ModifyDate", Tipo::Data(Some("OffsetTime"))),
     ("Última impressão", "LastPrinted", Tipo::Data(None)),
-    ("Localização (GPS)", "Composite:GPSPosition", Tipo::Texto),
-    ("Altitude (GPS)", "Composite:GPSAltitude", Tipo::Texto),
+    (LOCALIZACAO, "Composite:GPSPosition", Tipo::Texto),
+    ("Precisão do GPS", "GPS:GPSHPositioningError", Tipo::Ajuste(camera::metros)),
+    ("Direção da câmera", "GPS:GPSImgDirection", Tipo::Ajuste(camera::direcao)),
+    ("Altitude (GPS)", "Composite:GPSAltitude", Tipo::Ajuste(camera::altitude)),
     ("Data do GPS", "Composite:GPSDateTime", Tipo::Data(None)),
     ("Dimensões", "Composite:ImageSize", Tipo::Texto),
     ("Duração", "Duration", Tipo::Texto),
@@ -363,8 +391,17 @@ fn mapear(mut campos: Map<String, Value>, reconhecido: bool) -> Result<Achados, 
                 continue;
             }
             let mut origem = Fixo::compor(&[&"ExifTool, grupo ", &grupo_conhecido(grupo), &", campo ", &nome]);
+            let mut traduzido = false;
+            let cidade = (rotulo == LOCALIZACAO).then(|| cidade_de(&texto)).flatten();
             let valor = match tipo {
                 Tipo::Texto => Valor::Texto(texto),
+                Tipo::Ajuste(traduzir) => match traduzir(&texto) {
+                    Some(ajuste) => {
+                        traduzido = true;
+                        Valor::Texto(ajuste)
+                    }
+                    None => Valor::Texto(texto),
+                },
                 Tipo::Data(campo_fuso) => match datas::exif(&texto) {
                     Some(mut data) => {
                         if data.fuso.is_none()
@@ -388,10 +425,13 @@ fn mapear(mut campos: Map<String, Value>, reconhecido: bool) -> Result<Achados, 
                     "Dimensões" | "Duração" | "Quadros por segundo" | "Taxa de bits do áudio" | "Taxa de amostragem (Hz)" => {
                         so_medida(&valor.to_string())
                     }
-                    _ => false,
+                    // Para onde a câmera apontava é parte do lugar, e o lugar não sai.
+                    "Altitude (GPS)" | "Precisão do GPS" | "Direção da câmera" => false,
+                    _ => traduzido,
                 };
                 let dado = Dado::indicio(rotulo, valor, origem);
                 achados.dados.push(if declarado { dado.liberar() } else { dado });
+                achados.dados.extend(cidade);
             }
         }
     }

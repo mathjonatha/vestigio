@@ -8,16 +8,17 @@ use crate::tokens::Medida;
 pub struct Progresso<'a> {
     valor: Option<f32>,
     rotulo: Option<&'a str>,
+    sem_numero: bool,
 }
 
 impl<'a> Progresso<'a> {
     pub fn novo(valor: f32) -> Self {
-        Self { valor: Some(valor), rotulo: None }
+        Self { valor: Some(valor), rotulo: None, sem_numero: false }
     }
 
     /// Quando não dá para saber quanto falta.
     pub fn indeterminado() -> Self {
-        Self { valor: None, rotulo: None }
+        Self { valor: None, rotulo: None, sem_numero: false }
     }
 
     pub fn rotulo(mut self, rotulo: &'a str) -> Self {
@@ -25,10 +26,16 @@ impl<'a> Progresso<'a> {
         self
     }
 
+    /// Sem a porcentagem escrita.
+    pub fn so_a_barra(mut self) -> Self {
+        self.sem_numero = true;
+        self
+    }
+
     pub fn mostrar(self, ui: &mut Ui) {
         let opcoes = sys::cui_progress_opts {
             indeterminate: self.valor.is_none(),
-            show_value: self.valor.is_some(),
+            show_value: self.valor.is_some() && !self.sem_numero,
             label: ui.c_opt(self.rotulo),
             width: Medida::Preencher.bruta(),
             ..Default::default()

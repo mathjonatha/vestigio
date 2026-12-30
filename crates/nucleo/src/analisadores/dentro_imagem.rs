@@ -5,6 +5,7 @@ use std::io::Cursor;
 
 use exif::{Exif, In, Tag, Value};
 
+use super::exiftool::{LOCALIZACAO, cidade_de};
 use crate::{Dado, Data, Valor, datas, xml};
 
 const EXIF: &str = "EXIF da figura";
@@ -69,7 +70,10 @@ fn do_exif(exif: &Exif, dados: &mut Vec<Dado>) {
     let latitude = graus(exif, Tag::GPSLatitude, Tag::GPSLatitudeRef, "S");
     let longitude = graus(exif, Tag::GPSLongitude, Tag::GPSLongitudeRef, "W");
     if let (Some(latitude), Some(longitude)) = (latitude, longitude) {
-        dados.push(Dado::indicio("Localização (GPS)", format!("{latitude:.6}, {longitude:.6}"), EXIF));
+        let coordenada = format!("{latitude:.6}, {longitude:.6}");
+        let cidade = cidade_de(&coordenada);
+        dados.push(Dado::indicio(LOCALIZACAO, coordenada, EXIF));
+        dados.extend(cidade);
     }
 }
 

@@ -12,6 +12,30 @@ pub fn linha(prefixo: &str, secao: usize) -> String {
     format!("{prefixo}#d{secao}")
 }
 
+pub fn resumo(prefixo: &str) -> String {
+    format!("{prefixo}#resumo")
+}
+
+pub fn miniatura(prefixo: &str) -> String {
+    format!("{prefixo}#miniatura")
+}
+
+pub fn camera(prefixo: &str) -> String {
+    format!("{prefixo}#camera")
+}
+
+pub fn cadeia(prefixo: &str) -> String {
+    format!("{prefixo}#cadeia")
+}
+
+pub fn datas(prefixo: &str) -> String {
+    format!("{prefixo}#datas")
+}
+
+pub fn filhos(prefixo: &str) -> String {
+    format!("{prefixo}#filhos")
+}
+
 pub fn contradicoes(prefixo: &str) -> String {
     format!("{prefixo}#contradicoes")
 }

@@ -2,6 +2,7 @@
 
 mod analise;
 pub mod comparar;
+pub mod exemplo;
 pub mod exportacao;
 pub mod historico;
 pub mod ia;

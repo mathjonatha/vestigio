@@ -13,7 +13,7 @@ use crate::servicos::comparar::Feita;
 
 const NOMES: [&str; 2] = ["A", "B"];
 /// Altura das linhas da lista de escolha.
-const LINHA: f32 = 40.0;
+const LINHA: f32 = 56.0;
 /// Itens de cada relação mostrados na tela; o resto é contado.
 const NA_TELA: usize = 40;
 
@@ -32,8 +32,18 @@ pub fn mostrar(ui: &mut Ui, estado: &mut Estado) {
     if let Some(lado) = estado.comparar.escolhendo {
         escolha(ui, estado, lado, &mut pedido);
     } else {
+        let voltou = Topo::novo("Comparar arquivos", "Os dois são lidos só para leitura, num processo isolado.").mostrar(ui, |ui| {
+            let pronta = !estado.comparar.andando && matches!(estado.comparar.resultado, Some(Ok(_)));
+            let exportando = estado.comparar.exportando;
+            if pronta && Botao::novo("Exportar em PDF").icone(Icone::EXPORTAR).carregando(exportando).mostrar(ui) {
+                pedido = Some(Pedido::Exportar);
+            }
+        });
+        if voltou {
+            estado.fechar_paineis();
+        }
         Rolagem::nova("comparar").margem(Espaco::L).espaco(Espaco::L).mostrar(ui, |ui| {
-            Cabecalho::novo("Comparar arquivos", "Os dois são lidos só para leitura, num processo isolado.").sem_acoes(ui);
+            exportado(ui, estado);
             lados(ui, estado, &mut pedido);
             resultado(ui, estado, &mut pedido);
         });
@@ -75,41 +85,63 @@ fn nome_de(caminho: &Path) -> String {
 fn escolha(ui: &mut Ui, estado: &mut Estado, lado: usize, pedido: &mut Option<Pedido>) {
     let outro = estado.comparar.lados[1 - lado].clone();
     let largura = letras(ui);
+    let titulo = match &outro {
+        Some(outro) => format!("Comparar {} com…", meio(&nome_de(outro), 40)),
+        None => format!("Escolha o arquivo {}", NOMES[lado]),
+    };
+    let voltou = Topo::novo(&titulo, "Clique num arquivo da lista ou solte um aqui.").mostrar(ui, |ui| {
+        if Botao::novo("Escolher no computador").icone(Icone::PASTA_ABERTA).mostrar(ui) {
+            *pedido = Some(Pedido::Adicionar);
+        }
+    });
+    if voltou {
+        // Quem só ia trocar um dos lados volta à comparação que já havia.
+        match estado.comparar.lados.iter().all(Option::is_some) {
+            true => estado.comparar.escolhendo = None,
+            false => estado.fechar_paineis(),
+        }
+        return;
+    }
     Caixa::coluna().preencher().margem(Espaco::L).espaco(Espaco::M).mostrar(ui, |ui| {
-        let titulo = match &outro {
-            Some(outro) => format!("Comparar {} com…", meio(&nome_de(outro), largura)),
-            None => format!("Escolha o arquivo {}", NOMES[lado]),
-        };
-        let apoio = "Um da lista (um caso aberto está nela), ou solte um arquivo aqui.";
-        Cabecalho::novo(&titulo, apoio).sem_acoes(ui);
-        Caixa::linha().espaco(Espaco::Xs).quebrar().mostrar(ui, |ui| {
-            if Botao::novo("Outro arquivo do computador…").tamanho(Tamanho::Pequeno).mostrar(ui) {
-                *pedido = Some(Pedido::Adicionar);
-            }
-        });
-        Busca::nova("busca-comparar", "Nome do arquivo").mostrar(ui, &mut estado.comparar.busca);
         let busca = estado.comparar.busca.texto().to_lowercase();
+        let candidatos = estado.itens.iter().filter(|i| Some(&i.caminho) != outro.as_ref()).count();
+        if candidatos == 0 {
+            let apoio = "Escolha o outro arquivo no computador, ou solte-o nesta janela.";
+            EstadoVazio::novo(Icone::COMPARAR, "Nenhum outro arquivo na lista", apoio).mostrar(ui);
+            return;
+        }
+        Busca::nova("busca-comparar", "Buscar pelo nome").mostrar(ui, &mut estado.comparar.busca);
         let visiveis: Vec<&Item> = estado
             .itens
             .iter()
             .filter(|i| Some(&i.caminho) != outro.as_ref() && (busca.is_empty() || i.nome().to_lowercase().contains(&busca)))
             .collect();
         if visiveis.is_empty() {
-            Texto::secundario("Nenhum outro arquivo na lista.").mostrar(ui);
+            Texto::secundario("Nenhum arquivo com esse nome.").mostrar(ui);
             return;
         }
         ListaVirtual::nova("lista-comparar", visiveis.len(), LINHA).mostrar(ui, |ui, linha| {
             let item = visiveis[linha];
             ui.escopo(&linha.to_string(), |ui| {
-                Caixa::linha().largura(Medida::Preencher).espaco(Espaco::S).alinhar(Alinhar::Centro).mostrar(ui, |ui| {
-                    if Botao::novo("Escolher").tamanho(Tamanho::Pequeno).mostrar(ui) {
-                        *pedido = Some(Pedido::Escolhido(lado, item.caminho.clone()));
-                    }
-                    Texto::corpo(&meio(&item.nome(), largura)).uma_linha().mostrar(ui);
-                });
+                let pasta = item.caminho.parent().map(|p| p.display().to_string()).unwrap_or_default();
+                if ItemLista::novo(&meio(&item.nome(), largura), &fim(&pasta, largura), Icone::ARQUIVO).mostrar(ui) {
+                    *pedido = Some(Pedido::Escolhido(lado, item.caminho.clone()));
+                }
             });
         });
     });
+}
+
+/// Onde o PDF da comparação ficou, ou por que não foi gravado.
+fn exportado(ui: &mut Ui, estado: &Estado) {
+    match &estado.comparar.exportado {
+        Some(Ok(caminho)) => {
+            let caminho = quebrar_palavras(&caminho.display().to_string(), 30).into_owned();
+            Alerta::novo("PDF gravado", Tom::Sucesso).descricao(&caminho).mostrar(ui);
+        }
+        Some(Err(motivo)) => Alerta::novo("O PDF não foi gravado", Tom::Perigo).descricao(motivo).mostrar(ui),
+        None => {}
+    }
 }
 
 fn curto(texto: &str, maximo: usize) -> String {
@@ -128,29 +160,28 @@ fn fim(texto: &str, maximo: usize) -> String {
     }
 }
 
-/// A e B lado a lado, com "Trocar" entre eles; na janela estreita, um sobre o outro.
+/// A e B lado a lado, com "Inverter" entre eles; na janela estreita, um sobre o outro.
 fn lados(ui: &mut Ui, estado: &Estado, pedido: &mut Option<Pedido>) {
     let estreita = ui.estreita();
     // A lateral, as margens e o botão do meio; o resto se divide pelos dois quadros.
     let colunas = if estreita {
-        ((ui.area().0 - 280.0) / 9.0).clamp(18.0, 40.0) as usize
+        ((ui.area().0 - 120.0) / 9.0).clamp(18.0, 60.0) as usize
     } else {
-        ((ui.area().0 - 500.0) / 14.0).clamp(20.0, 70.0) as usize
+        ((ui.area().0 - 560.0) / 15.0).clamp(20.0, 70.0) as usize
     };
     let linha = if estreita { Caixa::coluna() } else { Caixa::linha() };
     linha.largura(Medida::Preencher).espaco(Espaco::S).alinhar(Alinhar::Centro).mostrar(ui, |ui| {
         for lado in 0..2 {
             if lado == 1 && estado.comparar.lados.iter().all(Option::is_some) {
                 Caixa::linha().mostrar(ui, |ui| {
-                    if Botao::discreto("Trocar").tamanho(Tamanho::Pequeno).mostrar(ui) {
+                    if Botao::novo("Inverter").icone(Icone::TROCAR).dica("Trocar A por B").tamanho(Tamanho::Pequeno).mostrar(ui) {
                         *pedido = Some(Pedido::Trocar);
                     }
                 });
             }
             ui.escopo(NOMES[lado], |ui| {
                 Caixa::coluna().largura(Medida::Preencher).mostrar(ui, |ui| {
-                    let quadro = Caixa::coluna().largura(Medida::Preencher).fundo(Cor::SuperficieSuave);
-                    quadro.margem(Espaco::S).espaco(Espaco::Xxs).mostrar(ui, |ui| {
+                    Cartao::novo().espaco(Espaco::Xxs).mostrar(ui, |ui| {
                         Texto::legenda(&format!("Arquivo {}", NOMES[lado])).mostrar(ui);
                         match &estado.comparar.lados[lado] {
                             Some(caminho) => {
@@ -161,7 +192,7 @@ fn lados(ui: &mut Ui, estado: &Estado, pedido: &mut Option<Pedido>) {
                             None => Texto::secundario("Não escolhido").mostrar(ui),
                         }
                         Caixa::linha().mostrar(ui, |ui| {
-                            if Botao::discreto("Escolher outro").tamanho(Tamanho::Pequeno).mostrar(ui) {
+                            if Botao::novo("Escolher outro").tamanho(Tamanho::Pequeno).mostrar(ui) {
                                 *pedido = Some(Pedido::Escolher(lado));
                             }
                         });
@@ -176,7 +207,7 @@ fn resultado(ui: &mut Ui, estado: &mut Estado, pedido: &mut Option<Pedido>) {
     if estado.comparar.andando {
         Caixa::linha().espaco(Espaco::S).quebrar().mostrar(ui, |ui| {
             giro(ui);
-            Texto::secundario("Lendo os dois arquivos...").mostrar(ui);
+            Texto::secundario("Lendo os dois arquivos...").uma_linha().mostrar(ui);
             if Botao::novo("Cancelar").tamanho(Tamanho::Pequeno).mostrar(ui) {
                 *pedido = Some(Pedido::Cancelar);
             }
@@ -224,22 +255,6 @@ fn resultado(ui: &mut Ui, estado: &mut Estado, pedido: &mut Option<Pedido>) {
                 lista(ui, "O que não foi lido", Icone::ERRO, &c.incompleto, "");
             }
             partes(ui, &partes_diferentes, &partes_iguais, &mut painel.ver_partes);
-            Caixa::linha().espaco(Espaco::Xs).quebrar().mostrar(ui, |ui| {
-                if painel.exportando {
-                    giro(ui);
-                    Texto::secundario("Gerando o PDF...").mostrar(ui);
-                } else if Botao::novo("Exportar em PDF").icone(Icone::EXPORTAR).mostrar(ui) {
-                    *pedido = Some(Pedido::Exportar);
-                }
-            });
-            match &painel.exportado {
-                Some(Ok(caminho)) => {
-                    let caminho = quebrar_palavras(&caminho.display().to_string(), 30).into_owned();
-                    Alerta::novo("PDF gravado", Tom::Sucesso).descricao(&caminho).mostrar(ui);
-                }
-                Some(Err(motivo)) => Alerta::novo("O PDF não foi gravado", Tom::Perigo).descricao(motivo).mostrar(ui),
-                None => {}
-            }
         }
     }
 }
@@ -284,26 +299,17 @@ fn partes(ui: &mut Ui, diferentes: &[String], iguais: &[String], abertas: &mut b
         return;
     }
     let largura = letras(ui);
-    Secao::nova("Partes do arquivo", Icone::COMPACTADO).mostrar(ui, |ui| {
-        let rotulo = if *abertas {
-            "Recolher".to_owned()
-        } else {
-            format!("Mostrar as partes: {} diferentes, {} iguais", diferentes.len(), iguais.len())
-        };
-        Caixa::linha().mostrar(ui, |ui| {
-            if Botao::discreto(&rotulo).tamanho(Tamanho::Pequeno).mostrar(ui) {
-                *abertas = !*abertas;
+    let titulo = format!("Partes do arquivo: {} diferentes, {} iguais", diferentes.len(), iguais.len());
+    // O texto do título muda com a comparação; o id, não.
+    Acordeao::novo(&format!("{titulo}##partes")).mostrar(ui, abertas, |ui| {
+        Caixa::coluna().largura(Medida::Preencher).espaco(Espaco::S).mostrar(ui, |ui| {
+            for (titulo, itens) in [("Diferentes", diferentes), ("Iguais", iguais)] {
+                if !itens.is_empty() {
+                    Texto::rotulo(titulo).mostrar(ui);
+                    Texto::corpo(&quebrar_palavras(&marcadores(itens), largura)).selecionavel().mostrar(ui);
+                }
             }
         });
-        if !*abertas {
-            return;
-        }
-        for (titulo, itens) in [("Diferentes", diferentes), ("Iguais", iguais)] {
-            if !itens.is_empty() {
-                Texto::rotulo(titulo).mostrar(ui);
-                Texto::corpo(&quebrar_palavras(&marcadores(itens), largura)).selecionavel().mostrar(ui);
-            }
-        }
     });
 }
 
@@ -319,7 +325,7 @@ fn imagens(ui: &mut Ui, feita: &Feita, texturas: &mut Vec<Textura>, divisor: &mu
             .collect();
     }
     let [a, b] = texturas.as_slice() else { return };
-    let cabe = (ui.area().0 - 280.0).clamp(160.0, 360.0);
+    let cabe = (ui.area().0 - 60.0).clamp(160.0, 360.0);
     Secao::nova("As imagens", Icone::IMAGEM).mostrar(ui, |ui| {
         if feita.comparacao.area.is_some() {
             Texto::secundario("O contorno marca, nas duas, a área que difere.").mostrar(ui);
@@ -397,7 +403,7 @@ fn metadados(ui: &mut Ui, linhas: Option<Vec<LinhaDeMetadado>>, todos: &mut bool
         }
         let rotulo = if *todos { format!("Ver só os {diferentes} que diferem") } else { format!("Ver todos os {}", linhas.len()) };
         Caixa::linha().mostrar(ui, |ui| {
-            if Botao::discreto(&rotulo).tamanho(Tamanho::Pequeno).mostrar(ui) {
+            if Botao::ligacao(&rotulo).tamanho(Tamanho::Pequeno).mostrar(ui) {
                 *todos = !*todos;
             }
         });

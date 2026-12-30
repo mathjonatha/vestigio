@@ -88,6 +88,13 @@ fn metadados_de_jpeg_png_e_tiff() {
                 "-EXIF:GPSLatitudeRef=S",
                 "-EXIF:GPSLongitude=46.6333",
                 "-EXIF:GPSLongitudeRef=W",
+                "-EXIF:GPSImgDirection=245.3",
+                "-EXIF:FNumber=1.8",
+                "-EXIF:ExposureTime=1/120",
+                "-EXIF:ISO=100",
+                "-EXIF:FocalLength=4.2",
+                "-EXIF:Flash#=24",
+                "-EXIF:WhiteBalance#=0",
             ],
         );
         let gravado = std::fs::read(&caminho).unwrap();
@@ -103,6 +110,21 @@ fn metadados_de_jpeg_png_e_tiff() {
         assert_eq!(valor("Capturado em"), ["05/03/2024 14:07:09 (UTC-03:00)"], "{nome}");
         assert_eq!(valor("Data de modificação"), ["06/03/2024 08:00:00 (fuso não informado)"], "{nome}");
         assert_eq!(valor("Localização (GPS)"), ["-23.550500, -46.633300"], "{nome}");
+        assert_eq!(valor("Cidade de referência"), ["São Paulo, São Paulo, Brasil (a menos de 1 km do centro)"], "{nome}");
+        assert_eq!(valor("Direção da câmera"), ["245° (sudoeste)"], "{nome}");
+        assert_eq!(valor("Abertura"), ["f/1.8"], "{nome}");
+        assert_eq!(valor("Tempo de exposição"), ["1/120 s"], "{nome}");
+        assert_eq!(valor("ISO"), ["100"], "{nome}");
+        assert_eq!(valor("Distância focal"), ["4,2 mm"], "{nome}");
+        assert_eq!(valor("Flash"), ["não disparou, no automático"], "{nome}");
+        assert_eq!(valor("Balanço de branco"), ["automático"], "{nome}");
+        // Os ajustes podem ir para a IA; o lugar da foto, não.
+        let fora = laudo.para_fora();
+        let sai = |campo| metadados(&fora, "ExifTool").iter().find(|d| &*d.campo == campo).unwrap().valor.to_string();
+        assert_eq!(sai("Abertura"), "f/1.8", "{nome}");
+        for campo in ["Localização (GPS)", "Cidade de referência", "Direção da câmera"] {
+            assert!(sai(campo).starts_with("omitido"), "{nome}: {campo}");
+        }
         assert_eq!(valor("Dimensões"), ["1x1"], "{nome}");
         assert!(metadados(&laudo, "ExifTool").iter().all(|d| d.certeza == Certeza::Indicio));
     }

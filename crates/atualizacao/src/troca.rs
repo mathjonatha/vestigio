@@ -37,7 +37,7 @@ pub(crate) fn testar(novo: &Path, versao: &str) -> bool {
 }
 
 /// Ou o novo fica no lugar, ou tudo volta a ser como era.
-pub(crate) fn trocar(atual: &Path, novo: &Path) -> io::Result<()> {
+pub fn trocar(atual: &Path, novo: &Path) -> io::Result<()> {
     let antigo = lugar_do_antigo(atual);
     fs::rename(atual, &antigo)?;
     fs::rename(novo, atual).inspect_err(|_| {

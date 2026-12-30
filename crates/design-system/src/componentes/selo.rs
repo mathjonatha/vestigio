@@ -29,3 +29,9 @@ impl<'a> Selo<'a> {
         unsafe { sys::cui_badge_ex(ui.ctx(), ui.lido(self.texto), &opcoes) }
     }
 }
+
+/// As teclas de um atalho, cada uma na sua caixa. Separe com espaço: "Ctrl O".
+pub fn teclas(ui: &mut Ui, atalho: &str) {
+    // SAFETY: ctx e texto válidos.
+    unsafe { sys::cui_kbd(ui.ctx(), ui.c(atalho)) }
+}

@@ -7,7 +7,7 @@
 <p align="center">Todo archivo guarda más de lo que muestra.<br>Vestígio abre un documento, una foto o un correo y cuenta <b>qué quedó oculto, qué se modificó y de dónde vino</b>.</p>
 
 <p align="center">
-<a href="../../releases/latest/download/vestigio.exe"><b>Descargar para Windows</b></a>
+<a href="../../releases/latest/download/Vestigio-instalador.exe"><b>Descargar para Windows</b></a>
 &nbsp;&nbsp;·&nbsp;&nbsp;
 <a href="#pruébalo-con-los-archivos-de-ejemplo"><b>Archivos de ejemplo</b></a>
 &nbsp;&nbsp;·&nbsp;&nbsp;
@@ -25,6 +25,12 @@ Vestígio («vestigio» en portugués) responde mirando dentro del archivo, no s
 Muchos editores guardan dentro de la foto una miniatura de antes de la edición. Vestígio muestra las dos lado a lado.
 
 <p align="center"><img src="imagens/foto.png" width="860" alt="Una foto con la matrícula del auto tapada por una franja, junto a la miniatura en la que se lee la matrícula"></p>
+
+## Dónde y con qué se tomó la foto
+
+Una foto puede guardar la cámara, el objetivo, la hora y hasta el lugar exacto. Vestígio lo muestra todo, con un mapa que funciona sin internet, y avisa cuando la hora no coincide con el lugar.
+
+<p align="center"><img src="imagens/local.png" width="860" alt="Informe de una foto con la cámara, la apertura, el ISO, la fecha y un mapa con el punto donde se tomó, en São Paulo"></p>
 
 ## Qué cambió entre dos archivos
 
@@ -67,9 +73,9 @@ Cada dato dice de dónde salió y si es un **hecho** o un **indicio**. Vestígio
 
 ## Cómo usarlo
 
-1. [Descarga Vestígio](../../releases/latest/download/vestigio.exe). Es un solo archivo, sin instalación.
-2. Ábrelo. Windows puede mostrar un aviso, porque la app no viene de la tienda: haz clic en **Más información** y luego en **Ejecutar de todas formas**.
-3. Arrastra un archivo, varios o una carpeta entera a la ventana.
+1. [Descarga el instalador](../../releases/latest/download/Vestigio-instalador.exe). Ya lo trae todo: no hace falta instalar nada más.
+2. Ábrelo y haz clic en **Instalar**. Windows puede mostrar un aviso, porque la app no viene de la tienda: haz clic en **Más información** y luego en **Ejecutar de todas formas**.
+3. Abre Vestígio y arrastra un archivo, varios o una carpeta entera a la ventana.
 
 La app se actualiza sola cuando sale una versión nueva. Puedes desactivarlo en **Configurações** (Configuración).
 
@@ -84,18 +90,21 @@ Todos se crearon para este proyecto; los nombres y los importes son inventados, 
 | [ata-com-texto-apagado.docx](../../raw/main/exemplos/ata-com-texto-apagado.docx) | Qué decía el acta antes de ser corregida |
 | [email-com-anexo.eml](../../raw/main/exemplos/email-com-anexo.eml) | Qué revela el adjunto sin que nadie lo abra |
 | [foto-com-tarja.jpg](../../raw/main/exemplos/foto-com-tarja.jpg) | La matrícula del auto |
-| [relatorio-original.docx](../../raw/main/exemplos/relatorio-original.docx) y [relatorio-modificado.docx](../../raw/main/exemplos/relatorio-modificado.docx) | Usa **Comparar com outro** (Comparar con otro) y encuentra el importe cambiado |
+| [foto-com-local.jpg](../../raw/main/exemplos/foto-com-local.jpg) | Dónde, cuándo y con qué ajustes se tomó |
+| [relatorio-original.docx](../../raw/main/exemplos/relatorio-original.docx) y [relatorio-modificado.docx](../../raw/main/exemplos/relatorio-modificado.docx) | Usa **Comparar** (Comparar con otro) y encuentra el importe cambiado |
 
 ## Conviene saber
 
-- **Tus archivos no salen de la computadora.** La app solo usa internet para preguntar a GitHub si hay una versión nueva. No hay registro, anuncios ni medición de uso.
+- **Tus archivos no salen de la computadora.** La app solo usa internet para preguntar a GitHub si hay una versión nueva. Si pides ver el lugar de una foto en un mapa de internet, lo abre el navegador, y solo se envía la coordenada. No hay registro, anuncios ni medición de uso.
 - **Puede equivocarse.** Una alerta es una invitación a mirar con calma, no una acusación. A veces los programas comunes ocultan texto sin intención.
 - **No encontrar nada no prueba que el archivo sea auténtico.** Quien vuelve a crear un archivo desde cero puede borrar las señales.
-- Para leer los datos de fotos, videos y audios, instala también [ExifTool](https://exiftool.org), que es gratuito. Lo demás funciona sin él.
+- ¿Prefieres no instalar? La [versión de un solo archivo](../../releases/latest/download/vestigio.exe) hace lo mismo. Para quitar la instalada, usa **Aplicaciones instaladas**, en Windows; tú eliges si los casos guardados también se borran.
 - Si usas un programa de IA como Claude Code, puedes dejar que pida informes de las carpetas que elijas. Empieza desactivado, y el texto de los documentos no se entrega.
 - Funciona en Windows 10 y 11 de 64 bits. La app está en portugués; el inglés y el español llegarán después.
 
 ## Créditos
 
+- Datos de fotos, videos y audios leídos con [ExifTool](https://exiftool.org), de Phil Harvey, en el paquete para Windows de [Oliver Betz](https://oliverbetz.de).
+- Ciudades del mapa: [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resumidas por ExifTool y por nosotros.
 - Interfaz hecha con [CUI](https://github.com/mathjonatha/CUI), con las fuentes Inter y Geist (SIL Open Font License) y los iconos Lucide (ISC).
 - Código bajo la licencia [GPL-3.0](LICENSE). Las partes de terceros siguen sus propias licencias, en [LICENCAS-DE-TERCEIROS.txt](LICENCAS-DE-TERCEIROS.txt).

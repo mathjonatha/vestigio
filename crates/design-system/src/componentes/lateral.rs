@@ -10,11 +10,12 @@ pub struct ItemLateral<'a> {
     icone: Icone,
     marca: Option<&'a str>,
     selecionado: bool,
+    grupo: Option<&'a str>,
 }
 
 impl<'a> ItemLateral<'a> {
     pub fn novo(rotulo: &'a str, icone: Icone) -> Self {
-        Self { rotulo, icone, marca: None, selecionado: false }
+        Self { rotulo, icone, marca: None, selecionado: false, grupo: None }
     }
 
     /// Texto curto no fim do item, como uma contagem.
@@ -28,10 +29,21 @@ impl<'a> ItemLateral<'a> {
         self
     }
 
+    /// Cada lista da janela tem o seu grupo: o destaque desliza só dentro dele.
+    pub fn grupo(mut self, grupo: &'a str) -> Self {
+        self.grupo = Some(grupo);
+        self
+    }
+
     /// `true` no quadro em que foi escolhido. Quem guarda a seleção é a tela.
     pub fn mostrar(self, ui: &mut Ui) -> bool {
-        let opcoes =
-            sys::cui_nav_opts { icon: self.icone.ptr(), badge: ui.c_opt(self.marca), selected: self.selecionado, ..Default::default() };
+        let opcoes = sys::cui_nav_opts {
+            icon: self.icone.ptr(),
+            badge: ui.c_opt(self.marca),
+            selected: self.selecionado,
+            group: ui.c_opt(self.grupo),
+            ..Default::default()
+        };
         // SAFETY: ctx, textos e opções válidos.
         unsafe { sys::cui_nav_item_ex(ui.ctx(), ui.lido(self.rotulo), &opcoes) }
     }

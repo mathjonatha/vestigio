@@ -71,7 +71,7 @@ fn grupo(ui: &mut Ui, chave: &str, ancora: Option<String>, ir: &mut Option<Strin
 /// O botão que leva ao dado.
 pub fn ver(ui: &mut Ui) -> bool {
     let mut clicado = false;
-    Caixa::linha().mostrar(ui, |ui| clicado = Botao::discreto("Ver no laudo").tamanho(Tamanho::Pequeno).mostrar(ui));
+    Caixa::linha().mostrar(ui, |ui| clicado = Botao::novo("Ver no laudo").icone(Icone::IR).tamanho(Tamanho::Pequeno).mostrar(ui));
     clicado
 }
 

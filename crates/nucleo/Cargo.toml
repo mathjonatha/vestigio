@@ -20,6 +20,7 @@ jiff.workspace = true
 jpeg-decoder.workspace = true
 kamadak-exif.workspace = true
 lopdf.workspace = true
+lugares.workspace = true
 mail-parser.workspace = true
 p256.workspace = true
 p384.workspace = true

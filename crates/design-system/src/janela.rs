@@ -78,6 +78,7 @@ pub struct Janela<'a> {
     titulo: &'a str,
     largura: i32,
     altura: i32,
+    fixa: bool,
 }
 
 struct Laco<'a> {
@@ -105,7 +106,12 @@ unsafe extern "C" fn desenhar(ctx: *mut sys::cui_ctx, dados: *mut c_void) {
 
 impl<'a> Janela<'a> {
     pub fn nova(titulo: &'a str) -> Self {
-        Self { titulo, largura: 1120, altura: 760 }
+        Self { titulo, largura: 1280, altura: 820, fixa: false }
+    }
+
+    /// Uma janela pequena que não muda de tamanho, para uma tarefa só: o instalador.
+    pub fn de_tamanho_fixo(titulo: &'a str, largura: u16, altura: u16) -> Self {
+        Self { titulo, largura: largura.into(), altura: altura.into(), fixa: true }
     }
 
     /// Abre a janela e chama `quadro` até ela fechar. `iniciar` recebe o [`Despertador`]
@@ -116,8 +122,9 @@ impl<'a> Janela<'a> {
             title: titulo.as_ptr(),
             width: self.largura,
             height: self.altura,
-            min_width: 480,
-            min_height: 420,
+            min_width: self.largura.min(480),
+            min_height: self.altura.min(420),
+            fixed_size: self.fixa,
             follow_system_theme: true,
             // A janela é toda do app: ver BarraTitulo.
             custom_title_bar: true,

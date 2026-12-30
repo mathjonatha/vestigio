@@ -17,7 +17,18 @@ unsafe extern "C" fn janela_sem_barra(_: *mut c_void, moldura: *mut sys::cui_win
 }
 
 /// Desenha `quadro` até as animações assentarem e grava o PNG em escala 2x.
-pub fn gravar_png(destino: &Path, (largura, altura): (u16, u16), escuro: bool, mut quadro: impl FnMut(&mut Ui)) -> std::io::Result<()> {
+pub fn gravar_png(destino: &Path, tamanho: (u16, u16), escuro: bool, quadro: impl FnMut(&mut Ui)) -> std::io::Result<()> {
+    clicar_e_gravar(destino, tamanho, escuro, &[], quadro)
+}
+
+/// Como [`gravar_png`], depois de clicar em cada ponto, na ordem.
+pub fn clicar_e_gravar(
+    destino: &Path,
+    (largura, altura): (u16, u16),
+    escuro: bool,
+    cliques: &[(f32, f32)],
+    mut quadro: impl FnMut(&mut Ui),
+) -> std::io::Result<()> {
     const ESCALA: f32 = 2.0;
     let caminho = CString::new(destino.to_string_lossy().as_bytes())?;
     let (w, h) = (i32::from(largura) * 2, i32::from(altura) * 2);
@@ -34,15 +45,27 @@ pub fn gravar_png(destino: &Path, (largura, altura): (u16, u16), escuro: bool, m
         });
         sys::cui_set_platform(ctx, &sys::cui_platform_iface { window_frame: Some(janela_sem_barra), ..Default::default() });
         sys::cui_input_focus(ctx, true);
-        for _ in 0..60 {
-            sys::cui_set_viewport(ctx, f32::from(largura), f32::from(altura), ESCALA);
-            sys::cui_begin_frame(ctx, 1.0 / 30.0);
-            quadro(&mut Ui::novo(ctx));
-            sys::cui_end_frame(ctx);
+        let mut rodar = |quadros: u8| {
+            for _ in 0..quadros {
+                sys::cui_set_viewport(ctx, f32::from(largura), f32::from(altura), ESCALA);
+                sys::cui_begin_frame(ctx, 1.0 / 30.0);
+                quadro(&mut Ui::novo(ctx));
+                sys::cui_end_frame(ctx);
+            }
+        };
+        rodar(60);
+        for &(x, y) in cliques {
+            sys::cui_input_mouse_move(ctx, x, y);
+            rodar(2);
+            sys::cui_input_mouse_button(ctx, sys::CUI_MOUSE_LEFT, true);
+            rodar(2);
+            sys::cui_input_mouse_button(ctx, sys::CUI_MOUSE_LEFT, false);
+            rodar(60);
         }
         sys::cui_sw_render(sw, sys::cui_get_draw_data(ctx), pixels.as_mut_ptr().cast(), w, h, w * 4, sys::CUI_SW_RGBA);
         let ok = sys::cui_write_png(caminho.as_ptr(), pixels.as_ptr().cast(), w, h, w * 4);
         sys::cui_destroy(ctx);
+        crate::componentes::barra_titulo::esquecer_marca();
         sys::cui_sw_destroy(sw);
         ok
     };
@@ -68,6 +91,7 @@ pub fn medir_quadros((largura, altura): (u16, u16), quadros: usize, mut quadro: 
             })
             .collect();
         sys::cui_destroy(ctx);
+        crate::componentes::barra_titulo::esquecer_marca();
         sys::cui_sw_destroy(sw);
         tempos
     }
@@ -113,6 +137,7 @@ pub fn teclar((largura, altura): (u16, u16), teclas: &[Tecla], mut quadro: impl 
             rodar(3);
         }
         sys::cui_destroy(ctx);
+        crate::componentes::barra_titulo::esquecer_marca();
         sys::cui_sw_destroy(sw);
     }
     Ok(())
@@ -148,6 +173,7 @@ pub fn soltar_arquivos(
         sys::cui_input_file_drop(ctx, ponteiros.as_ptr(), ponteiros.len() as i32, x, y);
         rodar(5);
         sys::cui_destroy(ctx);
+        crate::componentes::barra_titulo::esquecer_marca();
         sys::cui_sw_destroy(sw);
     }
     Ok(())
@@ -170,6 +196,7 @@ pub fn cor_no_tema_claro(cor: Cor) -> (u8, u8, u8) {
         let valor = sys::cui_color_of(ctx, cor.bruta());
         sys::cui_end_frame(ctx);
         sys::cui_destroy(ctx);
+        crate::componentes::barra_titulo::esquecer_marca();
         sys::cui_sw_destroy(sw);
         (valor.r, valor.g, valor.b)
     }

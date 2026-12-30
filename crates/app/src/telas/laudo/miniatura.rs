@@ -7,13 +7,16 @@ use nucleo::Laudo;
 
 use crate::vista_laudo::VistaLaudo;
 
+pub const TITULO: &str = "A foto e a miniatura dela";
+
+pub fn ha(laudo: &Laudo) -> bool {
+    laudo.alertas.iter().any(|a| a.titulo == nucleo::ALERTA_MINIATURA)
+}
+
 pub fn mostrar(ui: &mut Ui, laudo: &Laudo, vista: &mut VistaLaudo) {
-    if !laudo.alertas.iter().any(|a| a.titulo == nucleo::ALERTA_MINIATURA) {
-        return;
-    }
-    Secao::nova("A foto e a miniatura dela", Icone::ATENCAO).mostrar(ui, |ui| {
+    Secao::nova(TITULO, Icone::ATENCAO).mostrar(ui, |ui| {
         Texto::secundario("A miniatura pode mostrar a imagem de antes de um recorte ou de uma tarja.").mostrar(ui);
-        let largura = if ui.estreita() { ui.area().0 - 260.0 } else { 300.0 };
+        let largura = if ui.estreita() { ui.area().0 - 60.0 } else { 300.0 };
         match vista.figuras.de(ui, Path::new(&laudo.caminho), &vista.avisar) {
             None => giro(ui),
             Some(Err(motivo)) => Texto::secundario(motivo).mostrar(ui),

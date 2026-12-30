@@ -32,16 +32,31 @@ impl<'a> Alternador<'a> {
 #[must_use = "chame .mostrar(ui, ...)"]
 pub struct CaixaMarcar<'a> {
     rotulo: &'a str,
+    parcial: bool,
 }
 
 impl<'a> CaixaMarcar<'a> {
     pub fn nova(rotulo: &'a str) -> Self {
-        Self { rotulo }
+        Self { rotulo, parcial: false }
+    }
+
+    /// Para a caixa que marca todos, quando só alguns estão marcados.
+    pub fn parcial(mut self, sim: bool) -> Self {
+        self.parcial = sim;
+        self
     }
 
     /// `true` quando o valor muda.
     pub fn mostrar(self, ui: &mut Ui, marcada: &mut bool) -> bool {
-        // SAFETY: ctx, texto e valor válidos durante a chamada; as opções nulas são o padrão.
-        unsafe { sys::cui_checkbox_ex(ui.ctx(), ui.c(self.rotulo), marcada, core::ptr::null()) }
+        let opcoes = sys::cui_check_opts { indeterminate: self.parcial, ..Default::default() };
+        // O CUI desenha o traço por cima da caixa marcada: sem isso ele não aparece.
+        let mut valor = *marcada || self.parcial;
+        // SAFETY: ctx, texto, valor e opções válidos durante a chamada.
+        let mudou = unsafe { sys::cui_checkbox_ex(ui.ctx(), ui.c(self.rotulo), &mut valor, &opcoes) };
+        if mudou {
+            // Com alguns marcados, o clique marca todos.
+            *marcada = valor || self.parcial;
+        }
+        mudou
     }
 }
